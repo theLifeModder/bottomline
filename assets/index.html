@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottomline</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111114;color:white;font:16px Roboto,Arial,sans-serif;--red:#ff3008;--green:#44f697;--line:#35353c;color-scheme:dark}
+header,main{max-width:580px;margin:auto;padding:0 4%}
+header,.rate,.entry,.brand,label{display:flex;align-items:center}
+header{height:78px}
+.brand{margin-right:auto;font-size:23px;letter-spacing:-1px;font-weight:800}
+.brand svg{background:var(--red);border-radius:12px;padding:6px;width:37px;height:37px;margin-right:10px}
+svg{width:23px;height:23px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:12px;background:transparent;height:48px}
+button{font-weight:700;padding:0 12px;cursor:pointer;user-select:none}
+button:active{background:#39393e}
+header button{width:44px;padding:0}
+h1{font-size:30px;letter-spacing:-1px;margin:20px 0 6px}
+p{color:#b7b7c1;line-height:1.5;margin:6px 0 20px;font-size:14px}
+article,#new{border-top:1px solid var(--line)}
+.entry{gap:7px;padding:17px 0;font-size:14px;font-weight:bold;white-space:nowrap}
+input,select{background:#232329;border:1px solid #404047;min-width:0;text-align:center;width:100%;font-size:16px;font-weight:500}
+input::placeholder{color:#aaaab5}
+input:focus{outline:2px solid #ff6246}
+.primary{background:var(--red);color:white}
+.rate{justify-content:center;width:100%;height:68px;font-size:20px;color:var(--green);touch-action:pan-y;-webkit-touch-callout:none}
+.rate svg{margin-left:10px;width:18px;color:#ccc}
+.selected{background:#53271f}
+.edit{padding-top:0}
+.edit button:first-child{color:#ff8068;padding:0 5px}
+dialog{background:#202025;color:white;border:1px solid #414149;border-radius:22px;width:min(90%,390px);padding:20px}
+dialog::backdrop{background:#000a}
+dialog button{display:block;width:100%;text-align:left}
+dialog .primary{text-align:center;margin-top:12px}
+h2{margin:8px 0 17px}
+label{justify-content:space-between;margin:20px 0}
+select{width:110px}
+output{display:block;color:var(--green);font-size:27px;font-weight:bold;margin-top:16px}
+#bin,#ghost,#toast{position:fixed;left:50%;transform:translateX(-50%);padding:16px;background:#38383f;border-radius:20px;bottom:24px;pointer-events:none;white-space:nowrap}
+#ghost{bottom:auto;transform:translate(-50%,-125%);color:var(--green)}
+#bin{padding:22px 45px;text-align:center}
+#bin.hot{background:var(--red)}
+#toast{pointer-events:auto;padding:4px 16px}
+#toast button{color:#ff987d}
+@media(max-width:365px){.entry{font-size:13px;gap:4px}.entry button{padding:0 8px}input{font-size:14px}}
+</style>
+<header>
+<div class="brand"><svg viewBox="0 0 24 24"><path d="M2 15l7-7 4 4 8-8m-6 0h6v6M3 20h18"/></svg>Bottomline</div>
+<button aria-label="Settings" onclick="settings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.7 2.7 2 .9 2.6-1.1 2 3.5-2 2v4l2 2-2 3.5-2.6-1.1-2 .9L14 22h-4l-.7-2.7-2-.9-2.6 1.1-2-3.5 2-2v-4l-2-2 2-3.5 2.6 1.1 2-.9Z"/></svg></button>
+<button aria-label="More" onclick="menu()"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M12 5v0m0 7v0m0 7v0"/></svg></button>
+</header>
+<main>
+<h1>Dash calculator</h1>
+<p>Enter the expected time and pay to see $/hr.</p>
+<section id="list"></section>
+<div id="new"></div>
+</main>
+<dialog id="panel"></dialog>
+<div hidden id="ghost"></div>
+<div hidden id="bin"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><br>Drop to delete</div>
+<div hidden id="toast" role="status">Dash deleted <button>Undo</button></div>
+<script src="app.js"></script>
+</html>
