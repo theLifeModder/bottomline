@@ -45,6 +45,7 @@ output{display:block;color:var(--green);font-size:27px;font-weight:bold;margin-t
 #toast button{color:#ff987d}
 @media(max-width:365px){.entry{font-size:13px;gap:4px}.entry button{padding:0 8px}input{font-size:14px}}
 </style>
+<link rel="stylesheet" href="theme.css">
 <header>
 <div class="brand"><svg viewBox="0 0 24 24"><path d="M2 15l7-7 4 4 8-8m-6 0h6v6M3 20h18"/></svg>Bottomline</div>
 <button aria-label="Settings" onclick="settings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.7 2.7 2 .9 2.6-1.1 2 3.5-2 2v4l2 2-2 3.5-2.6-1.1-2 .9L14 22h-4l-.7-2.7-2-.9-2.6 1.1-2-3.5 2-2v-4l-2-2 2-3.5 2.6 1.1 2-.9Z"/></svg></button>
@@ -60,5 +61,13 @@ output{display:block;color:var(--green);font-size:27px;font-weight:bold;margin-t
 <div hidden id="ghost"></div>
 <div hidden id="bin"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><br>Drop to delete</div>
 <div hidden id="toast" role="status">Dash deleted <button>Undo</button></div>
+<footer><button id="logo" aria-label="Double tap for hands-free mode"><span id="mark"></span><strong>Bottomline</strong></button></footer>
+<div id="mic" hidden role="status"></div>
+<div id="notice" hidden role="alert"></div>
 <script src="app.js"></script>
+<script src="tools.js"></script>
+<script src="accounts.js"></script>
+<script src="voice.js"></script>
+<script src="guide.js"></script>
+<script>boot()</script>
 </html>

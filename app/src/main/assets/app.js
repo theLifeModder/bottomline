@@ -1,0 +1,203 @@
+const $=id=>document.getElementById(id)
+const panel=$('panel'),toast=$('toast'),bin=$('bin'),ghost=$('ghost')
+let rows=JSON.parse(localStorage.rows||'[]'),undoTimer
+const pad=n=>String(n).padStart(2,'0')
+const duration=m=>{
+ const sec=Math.round(m*60)
+ return pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec/60)%60)+(sec%60?':'+pad(sec%60):'')
+}
+const money=c=>(c<0?'-':'')+'$'+(Math.round(Math.abs(c)+1e-8)/100).toFixed(2)
+const rate=(c,m)=>money(c*60/m)+'/hr'
+const nameFor=i=>'Dash-'+pad(i+1)
+function cents(value){
+ const s=value.trim().replace(/^\$/,'').replace(',','.')
+ return /^(?:\d{1,7}(?:\.\d{0,2})?|\.\d{1,2})$/.test(s)?Math.round(Number(s)*100):NaN
+}
+function minutes(value){
+ const s=value.trim()
+ const hms=s.match(/^(\d{1,2}):([0-5]\d):([0-5]\d)$/)
+ if(hms)return +hms[1]*60+Number(hms[2])+hms[3]/60
+ if(/^\d{1,2}$/.test(s))return +s
+ const parts=s.match(/^(\d{1,2}):?([0-5]\d)$/)
+ return parts?60*Number(parts[1])+Number(parts[2]):0
+}
+function valid(input,ok,message){
+ input.setCustomValidity(ok?'':message)
+ input.oninput=()=>input.setCustomValidity('')
+ return input.reportValidity()
+}
+function form(i,row){
+ const f=document.createElement('form')
+ f.className='entry'+(row?' edit':'')
+ f.innerHTML=(row?'<button type="button">Delete</button>':nameFor(i)+':')+
+ '<input aria-label="Expected time" placeholder="HH:MM" inputmode="numeric" maxlength="8" required><input aria-label="Expected pay" placeholder="$0.00" inputmode="decimal" required><button class="primary">'+(row?'Save':'Enter')+'</button>'
+ const [time,pay]=f.querySelectorAll('input')
+ if(row){
+  time.value=duration(row.m)
+  pay.value=(row.c/100).toFixed(2)
+  f.firstChild.onclick=()=>removeRow(i)
+ }
+ time.onblur=()=>{if(minutes(time.value))time.value=duration(minutes(time.value))}
+ f.onsubmit=e=>{
+  e.preventDefault()
+  const m=minutes(time.value),c=cents(pay.value)
+  if(!valid(time,m>0,'Enter minutes or HH:MM, greater than zero.')||
+     !valid(pay,Number.isFinite(c),'Use dollars and up to two cents digits.'))return
+  const name=row?f.parentElement.querySelector('.rename').value.trim():nameFor(i)
+  rows[i]={m,c,name:name||nameFor(i),when:row?.when||Date.now()}
+  if(!row)f.reset()
+  render()
+  if(!row)$('new').scrollIntoView({block:'nearest'})
+ }
+ return f
+}
+function render(){
+ rows.forEach((r,i)=>{
+  if(!r.when)r.when=Date.now()
+  if(!r.name)r.name=nameFor(i)
+ })
+ if(!rows.length)localStorage.removeItem('ran')
+ localStorage.rows=JSON.stringify(rows)
+ toast.hidden=true
+ const list=$('list')
+ list.innerHTML=''
+ rows.forEach((row,i)=>{
+  const a=document.createElement('article')
+  a.innerHTML='<button class="rate" aria-expanded="false">'+esc(title(row,i))+': '+rate(row.c,row.m)+'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
+  const b=a.firstChild
+  b.style.color=colorFor(row.c,row.m)
+  b.onclick=()=>{
+   const open=a.children.length===1
+   if(open){
+    const name=document.createElement('input')
+    name.className='rename'
+    name.setAttribute('aria-label','Dash name')
+    name.value=row.name
+    name.maxLength=48
+    a.append(name,form(i,row))
+   }else while(a.children.length>1)a.lastChild.remove()
+   b.setAttribute('aria-expanded',open)
+   b.lastChild.style.transform=open?'rotate(180deg)':''
+  }
+  draggableRow(b,i)
+  list.append(a)
+ })
+ const draft=Array.from($('new').querySelectorAll('input'),x=>x.value)
+ $('new').innerHTML=''
+ const next=form(rows.length)
+ $('new').append(next)
+ draft.forEach((v,i)=>next.elements[i].value=v)
+}
+function removeRow(i){
+ const [item]=rows.splice(i,1)
+ render()
+ clearTimeout(undoTimer)
+ toast.hidden=false
+ toast.querySelector('button').onclick=()=>{rows.splice(i,0,item);render()}
+ undoTimer=setTimeout(()=>toast.hidden=true,5000)
+}
+function draggableRow(b,i){
+ let timer,start,active=false
+ function move(t){
+  ghost.style.left=t.clientX+'px'
+  ghost.style.top=t.clientY+'px'
+  const r=bin.getBoundingClientRect()
+  bin.classList.toggle('hot',t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom)
+ }
+ b.oncontextmenu=e=>e.preventDefault()
+ b.ontouchstart=e=>{
+  start=e.touches[0]
+  timer=setTimeout(()=>{
+   active=true
+   toast.hidden=true
+   b.classList.add('selected')
+   ghost.textContent=b.textContent
+   bin.hidden=ghost.hidden=false
+   move(start)
+  },Number(localStorage.hold||750))
+ }
+ b.addEventListener('touchmove',e=>{
+  const t=e.touches[0]
+  if(active){e.preventDefault();move(t)}
+  else if(Math.hypot(t.clientX-start.clientX,t.clientY-start.clientY)>9)clearTimeout(timer)
+ },{passive:false})
+ b.ontouchcancel=b.ontouchend=e=>{
+  clearTimeout(timer)
+  if(!active)return
+  e.preventDefault()
+  active=false
+  b.classList.remove('selected')
+  bin.hidden=ghost.hidden=true
+  if(e.type==='touchend'&&bin.classList.contains('hot'))removeRow(i)
+ }
+}
+function dismiss(){
+ if(!panel.open)return false
+ window.Device?.cancelRead()
+ panel.close()
+ if(mode!=="off")window.Device?.listen(true)
+ return true
+}
+function show(html){
+ panel.scrollTop=0
+ panel.innerHTML=html+'<button onclick="dismiss()">Close</button>'
+ if(!panel.open){window.Device?.listen(false);panel.showModal()}
+}
+panel.onclick=e=>{if(e.target===panel)dismiss()}
+function menu(){
+ show(`<button onclick="totals(rows)">${localStorage.ran?'Rerun':'Run'} daily totals</button>
+ <button onclick="subset()">Run totals for subset</button>
+ <div id="extras"></div>
+ <button onclick="clearDay()">Clear day</button>
+ <button onclick="help()">Instructions</button>`)
+ tools()
+}
+let historyRows=JSON.parse(localStorage.archive||'[]')
+function clearDay(){
+ show('<h2>Finish this list?</h2><p>Archive these dashes for long-running totals, or permanently delete this list.</p><button id="archive" class="primary">Archive and start fresh</button><button id="clear">Delete current list</button>')
+ function clear(){
+  rows=[]
+  localStorage.removeItem('ran')
+  render()
+  dismiss()
+ }
+ $('archive').onclick=()=>{
+  historyRows.push(...rows)
+  localStorage.archive=JSON.stringify(historyRows)
+  clear()
+ }
+ $('clear').onclick=clear
+}
+function subset(){
+ if(!rows.length)return show('<p>Enter a dash first.</p>')
+ show('<h2>Run totals for subset</h2>'+rows.map((r,i)=>
+  `<label class="choice"><input type="checkbox" value="${i}">${esc(title(r,i))} · ${duration(r.m)} · ${money(r.c)}</label>`).join('')+
+ '<p role="alert"></p><button class="primary" id="run">Run totals</button>')
+ $('run').onclick=()=>{
+  const picked=Array.from(panel.querySelectorAll(':checked'),el=>rows[+el.value])
+  if(!picked.length)panel.querySelector('p').textContent='Select at least one dash.'
+  else totals(picked,'Selected dashes')
+ }
+}
+function totals(items,heading='Daily totals',kind='daily'){
+ if(!items.length)return show('<p>No dashes in this period.</p>')
+ const m=items.reduce((sum,r)=>sum+r.m,0)
+ const c=items.reduce((sum,r)=>sum+r.c,0)
+ show(`<h2>${heading}</h2><p>${items.length} selected · ${duration(m)} · ${money(c)} gross</p>
+ <form id="gasForm"><label for="gas">Gas cost (optional)</label>
+ <input id="gas" inputmode="decimal" placeholder="$0.00">
+ <button class="primary">Calculate</button><output></output><p id="net"></p></form>`)
+ const gas=$('gas'),out=panel.querySelector('output')
+ gas.oninput=()=>{gas.setCustomValidity('');out.textContent=$('net').textContent=''}
+ $('gasForm').onsubmit=e=>{
+  e.preventDefault()
+  const cost=cents(gas.value.trim()||'0')
+  gas.setCustomValidity(Number.isFinite(cost)?'':'Enter a gas cost such as 12.50.')
+  if(!gas.reportValidity())return
+  if(kind==='daily')localStorage.ran='yes'
+  out.textContent=rate(c-cost,m)+' net'
+  out.style.color=colorFor(c-cost,m,kind)
+  $('net').textContent=money(c-cost)+' after gas'
+  gas.blur()
+ }
+}

@@ -1,0 +1,8 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:description="@string/offer_desc"
+ android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+ android:packageNames="com.doordash.driverapp"
+ android:accessibilityFeedbackType="feedbackGeneric"
+ android:accessibilityFlags="flagRetrieveInteractiveWindows"
+ android:notificationTimeout="300"
+ android:canRetrieveWindowContent="true"/>
