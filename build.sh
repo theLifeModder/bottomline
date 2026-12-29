@@ -9,11 +9,11 @@ src=app/src/main
 dest=app/build/outputs/apk/shell
 mkdir -p "$dest" app/build/intermediates .signing
 out=$(mktemp -d app/build/intermediates/shell.XXXXXX)
-sed "s|<manifest |<manifest package=\"com.thelifemodder.bottomline\" android:versionCode=\"$VERSION_CODE\" android:versionName=\"$VERSION_NAME\" |; /<application/i\ <uses-sdk android:minSdkVersion=\"26\" android:targetSdkVersion=\"34\"/>" "$src/AndroidManifest.xml" > "$out/AndroidManifest.xml"
+sed "s|<manifest |<manifest package=\"com.androidbutbetter.bottomline\" android:versionCode=\"$VERSION_CODE\" android:versionName=\"$VERSION_NAME\" |; /<application/i\ <uses-sdk android:minSdkVersion=\"26\" android:targetSdkVersion=\"34\"/>" "$src/AndroidManifest.xml" > "$out/AndroidManifest.xml"
 aapt package -f -M "$out/AndroidManifest.xml" -A "$src/assets" -S "$src/res" -I "$PLATFORM" -F "$out/raw.apk"
 mkdir "$out/classes"
-javac --release 8 -classpath "$PLATFORM" -d "$out/classes" "$src"/java/com/thelifemodder/bottomline/*.java
-d8 --min-api 26 --lib "$PLATFORM" --output "$out" "$out"/classes/com/thelifemodder/bottomline/*.class
+javac --release 8 -classpath "$PLATFORM" -d "$out/classes" "$src"/java/com/androidbutbetter/bottomline/*.java
+d8 --min-api 26 --lib "$PLATFORM" --output "$out" "$out"/classes/com/androidbutbetter/bottomline/*.class
 zip -qj "$out/raw.apk" "$out/classes.dex"
 zipalign 4 "$out/raw.apk" "$out/aligned.apk"
 key=.signing/dev.jks

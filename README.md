@@ -38,13 +38,13 @@ The shell build creates .signing/dev.jks when absent. If present, Gradle debug b
 - gradlew, gradlew.bat and gradle/wrapper bootstrap a checksum-pinned Gradle distribution.
 - version.properties is the shared version source. app/build.gradle.kts sets SDK levels, the application ID and signing.
 - app/src/main/AndroidManifest.xml declares the launcher, microphone and optional accessibility reader.
-- app/src/main/java/com/thelifemodder/bottomline contains the WebView host, speech lifecycle and one-shot offer reader. Kotlin is enabled for this module. New Kotlin classes can go in app/src/main/kotlin under the same package.
+- app/src/main/java/com/androidbutbetter/bottomline contains the WebView host, speech lifecycle and one-shot offer reader. Kotlin is enabled for this module. New Kotlin classes can go in app/src/main/kotlin under the same package.
 - app/src/main/assets contains the calculator, tools, speech parser, profiles, guide and styles. res contains the icon, strings and service configuration.
 - Gradle creates app/build/generated, intermediates, outputs and temporary files when tasks require them. These and the local caches are intentionally untracked. Regenerate with ./gradlew clean :app:assembleDebug.
 
 ## Test and integration boundaries
 
-Run node test.cjs with Playwright installed and CHROME pointing to Chromium. The browser suite simulates speech input and the mail composer. On a device, test upgrade retention, both orientations, split screen, microphone and accessibility permission denial, actual speech playback, returning from the mail app and Dasher preview before using any personal information.
+Run node test.cjs with Playwright installed and CHROME pointing to Chromium. The browser suite simulates speech input and the mail composer. This application ID installs separately from the original builds. Their data stays with the original app. On a device, test, both orientations, split screen, microphone and accessibility permission denial, actual speech playback, returning from the mail app and Dasher preview before using any personal information.
 
 The app requests no Internet permission. Android speech and mail providers can use the network. Screen import is opt-in, limited to the Dasher package, and requires a review step. No private driver API is used. Gas applies per calculation. Original undated rows receive the migration time.
 

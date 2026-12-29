@@ -1,4 +1,4 @@
-package com.thelifemodder.bottomline;
+package com.androidbutbetter.bottomline;
 
 import android.Manifest;
 import android.content.Intent;

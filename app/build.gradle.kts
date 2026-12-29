@@ -10,7 +10,7 @@ val versionInfo = Properties().apply {
 }
 
 android {
-    namespace = "com.thelifemodder.bottomline"
+    namespace = "com.androidbutbetter.bottomline"
     compileSdk = 34
     defaultConfig {
         applicationId = namespace
