@@ -22,7 +22,7 @@ header svg{width:clamp(24px,6vw,30px);height:auto}
 .brand{margin:0;gap:.5em;font-size:clamp(22px,6.7vw,34px);letter-spacing:-.038em;line-height:1}
 .brand i,.bonus span{
  display:block;background:currentColor;border:0;border-radius:0;
- -webkit-mask:url(dash-mark.svg) center / contain no-repeat;mask:url(dash-mark.svg) center / contain no-repeat
+ -webkit-mask:var(--mask-dash-mark) center / contain no-repeat;mask:var(--mask-dash-mark) center / contain no-repeat
 }
 .brand i{width:1.5em;height:1em}
 #mic{position:static;transform:none;width:100%;height:auto;flex:none;font-size:13px;font-weight:600;box-shadow:none;border-radius:0;padding:5px 10px;margin:0}
@@ -71,12 +71,12 @@ footer:has(.compact){flex-basis:clamp(56px,13vh,120px)}
 #logo .full,#logo .wordmark{position:absolute;left:50%;transform:translateX(-50%);width:min(84vw,480px);pointer-events:none}
 #logo .full{width:min(84vw,124cqh,485px);bottom:min(17.5vh,27cqh);aspect-ratio:1.88}
 #logo .full i{position:absolute;display:block}
-.dial{left:14%;top:0;width:72%;height:48%;background:var(--mark);clip-path:polygon(0 40%,32% 0,68% 0,100% 40%,100% 100%,0 100%);-webkit-mask:url(dial.png) center/contain no-repeat;mask:url(dial.png) center/contain no-repeat}
-.letters{inset:50% 0 21%;background:linear-gradient(90deg,var(--word) 64.4%,var(--end) 64.4%);-webkit-mask:url(letters.png) center/contain no-repeat;mask:url(letters.png) center/contain no-repeat}
-.tagline{inset:90% 12% 0;background:var(--muted);-webkit-mask:url(strap.png) center/contain no-repeat;mask:url(strap.png) center/contain no-repeat}
+.dial{left:14%;top:0;width:72%;height:48%;background:var(--mark);clip-path:polygon(0 40%,32% 0,68% 0,100% 40%,100% 100%,0 100%);-webkit-mask:var(--mask-dial) center/contain no-repeat;mask:var(--mask-dial) center/contain no-repeat}
+.letters{inset:50% 0 21%;background:linear-gradient(90deg,var(--word) 64.4%,var(--end) 64.4%);-webkit-mask:var(--mask-letters) center/contain no-repeat;mask:var(--mask-letters) center/contain no-repeat}
+.tagline{inset:90% 12% 0;background:var(--muted);-webkit-mask:var(--mask-strap) center/contain no-repeat;mask:var(--mask-strap) center/contain no-repeat}
 .full::after{content:"";position:absolute;bottom:4%;left:0;right:0;height:1.6%;background:linear-gradient(90deg,var(--mark) 10%,transparent 10% 90%,var(--mark) 90%)}
 #logo .wordmark{display:none;top:50%;transform:translate(-50%,-50%);width:min(84vw,610cqh,470px);align-items:center;gap:3%}
-.wordmark i{width:65%;flex:none;aspect-ratio:6.35;background:linear-gradient(90deg,var(--word) 64%,var(--end) 64%);-webkit-mask:url(text.png) center/contain no-repeat;mask:url(text.png) center/contain no-repeat}
+.wordmark i{width:65%;flex:none;aspect-ratio:6.35;background:linear-gradient(90deg,var(--word) 64%,var(--end) 64%);-webkit-mask:var(--mask-text) center/contain no-repeat;mask:var(--mask-text) center/contain no-repeat}
 .wordmark::before,.wordmark::after{content:"";flex:1;height:3px;background:var(--mark)}
 #logo.compact .full{display:none}
 #logo.compact .wordmark{display:flex}

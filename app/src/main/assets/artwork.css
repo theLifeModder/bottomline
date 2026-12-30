@@ -58,7 +58,7 @@
 }
 body.scenic header{border-bottom:1px solid var(--light);box-shadow:0 2px 9px color-mix(in srgb,var(--light) 35%,transparent)}
 body.scenic .brand{font-style:italic;filter:drop-shadow(0 0 6px var(--light))}
-body.scenic .brand i{width:2.1em;-webkit-mask-image:url(speed.svg);mask-image:url(speed.svg)}
+body.scenic .brand i{width:2.1em;-webkit-mask-image:var(--mask-speed);mask-image:var(--mask-speed)}
 body.scenic #logo .waves,body.scenic #logo .full i,body.scenic #logo .full::after{display:none}
 body.scenic #logo .full{
   width:min(100vw,146cqh,650px);aspect-ratio:238/162;bottom:0;
