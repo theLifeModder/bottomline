@@ -47,3 +47,99 @@ body:has(#mic:not([hidden])){padding-bottom:175px}
 @media(max-height:420px){header{height:52px}h1,main>p{display:none}footer{padding:2px 0}#mic{bottom:54px}}
 .intro{color:var(--ink);font-size:16px;line-height:1.55;margin:14px 0}
 #full,.done{text-align:center}
+.trip{white-space:normal;text-align:left;font-size:15px}
+.trip label{display:block;font-weight:500;font-size:14px;min-width:0;flex:1}
+.trip input,.trip textarea{display:block;margin-top:5px;text-align:left;padding:9px 10px;min-width:0;max-width:100%;font:inherit}
+.trip input[type=datetime-local]{padding:6px 3px}
+.trip-field{display:flex;align-items:center;gap:6px;min-width:0}
+.trip-field button{margin-top:20px;width:auto;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:0 9px}
+.trip p{margin:5px 0 10px;font-size:13px}
+.trip p:empty{display:none}
+.trip-preview{color:var(--ink)}
+.trip summary{display:list-item}
+.trip summary.filled::after{content:" ✓";color:var(--muted)}
+.trip details{padding:15px 0}
+dialog .entry button{width:auto}
+dialog .entry{font-size:13px;gap:4px}
+dialog .entry input{font-size:14px}
+dialog .entry button{padding:0 7px}
+
+.fuel{padding:0 0 14px}
+.fuel-row{display:grid;grid-template-columns:minmax(0,1.25fr) 46px minmax(0,1fr);align-items:end;gap:7px}
+.fuel-row label,.fuel-row>div{display:block;min-width:0;color:var(--muted);font-size:13px;font-weight:500;margin:0}
+.fuel-row input,.fuel-row button{display:block;margin-top:6px;height:46px;color:var(--ink);font-size:16px;border:1px solid var(--line);background:var(--surface);width:100%;text-align:center;padding:0}
+.fuel-row .cost{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.fuel-row .calc{display:grid;place-items:center;background:var(--accent)}
+.calc img{height:26px;width:26px;filter:brightness(0) invert(1)}
+.fuel .trip-preview{font-size:13px;margin:9px 0 0;line-height:1.4}
+.fuel .trip-preview:empty{display:none}
+.trip select{display:block;width:100%;margin-top:4px;text-align:left;padding:5px}
+.trip input[readonly]{color:var(--muted)}
+.trip button.primary{display:block}
+#fuelDialog [hidden]{display:none}
+#fuelDialog label{gap:8px}
+#fuelDialog .trip>button,#fuelDialog>button{text-align:center}
+#fuelDialog h3{margin-bottom:8px}
+#fuelQuote{color:var(--ink);font-weight:600}
+#panel .fuel-row button{width:100%;min-height:46px;text-align:center}
+#panel .trip label,#fuelDialog .trip label{white-space:normal}
+#panel .trip-field{min-width:0}
+#panel .trip-field input,#fuelDialog .trip-field input{box-sizing:border-box}
+#panel .trip-field button{min-width:42px}
+#panel .entry button{min-height:44px}
+
+/* Follow the current window rather than device orientation or user agent. */
+html{scroll-padding-bottom:110px}
+dialog{max-width:calc(100vw - 24px)}
+#panel label:not(.choice)>input{min-width:0}
+button,input,select,textarea{touch-action:manipulation}
+#new form,.trip,.trip>*,#panel form,.name-field{min-width:0}
+.trip textarea{overflow-wrap:anywhere}
+@media(min-width:600px){
+ body{min-height:100vh;background:radial-gradient(ellipse 62% 380px at 50% -180px,color-mix(in srgb,var(--accent) 15%,transparent),transparent),var(--bg)}
+ header,main{max-width:880px;width:92%;padding:0}
+ header{height:94px}
+ header button{width:50px}
+ .brand{font-size:26px}
+ .brand svg{width:42px;height:42px}
+ main{padding:28px 32px 12px;border-radius:24px;border:1px solid var(--line);background:var(--bg);box-shadow:0 12px 48px #00000010}
+ main h1{font-size:30px;margin:0 0 6px}
+ main>p{font-size:16px;margin-bottom:24px}
+ main .entry{gap:14px;padding:22px 0 16px;font-size:16px}
+ main .entry button, main .entry input{height:54px}
+ main .entry .primary{min-width:100px}
+ main .entry .name-toggle{min-width:100px}
+ main .fuel{padding-bottom:20px}
+ main .fuel-row{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:12px}
+ main .fuel-row input,main .fuel-row button{height:52px}
+ main .fuel-row label,main .fuel-row>div{font-size:15px}
+ main .rate{min-height:78px}
+ main .trip:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0 0 18px;align-items:start}
+ main .trip>p,main .trip>.trip-field{grid-column:1/-1}
+ main .trip details{padding:18px 0}
+ main .trip details[open]{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ main .trip details[open]>summary,main .trip details[open]>p{grid-column:1/-1}
+ dialog{width:min(88%,530px);padding:28px;max-height:86vh}
+ dialog button{min-height:50px}
+ dialog p{font-size:16px}
+ #fuelDialog .trip-field label,.trip label{font-size:15px}
+ #fuelDialog .trip-field label,#fuelDialog .trip-field input{margin-block:5px}
+ #fuelDialog .trip-field select{margin-top:6px}
+ #logo{font-size:25px}
+}
+@media(min-width:960px){
+ main,header{max-width:940px}
+ main{padding:36px 44px 16px}
+ header{height:106px}
+ main .entry{gap:18px}
+ main .entry .primary{min-width:136px}
+}
+@media(max-height:480px){
+ header{height:52px}
+ main h1,main>p{display:none}
+ main{padding-block:0}
+ dialog{max-height:94vh;padding:14px 18px}
+ footer{position:static;padding:4px 0;background:none}
+ body{padding-bottom:0}
+ #mic{bottom:8px}
+}

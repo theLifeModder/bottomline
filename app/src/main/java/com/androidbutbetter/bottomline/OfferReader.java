@@ -43,7 +43,7 @@ public final class OfferReader extends AccessibilityService {
             if (root==null || !"com.doordash.driverapp".contentEquals(String.valueOf(root.getPackageName()))) continue;
             StringBuilder text = new StringBuilder();
             collect(root, text, 0);
-            if (text.indexOf("$")>=0 && text.toString().matches("(?is).*\\d\\s*(min|hr|hour).*")) {
+            if (text.toString().matches("(?is).*(\\$\\s*[0-9]|customer name|delivery address|pickup address|accepted at|picked up at|delivered at|order id|drop.off address).*")) {
                 finishRead(text.toString());
                 return;
             }
@@ -53,7 +53,7 @@ public final class OfferReader extends AccessibilityService {
         if (node==null || node.isPassword() || depth>40 || text.length()>16000) return;
         if (node.isVisibleToUser()) {
             CharSequence part = node.getText()!=null ? node.getText() : node.getContentDescription();
-            if (part!=null) text.append(part).append(' ');
+            if (part!=null) text.append(part).append('\n');
         }
         for (int i=0;i<node.getChildCount();i++) collect(node.getChild(i),text,depth+1);
     }

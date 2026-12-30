@@ -80,7 +80,7 @@ function parseSpeech(text){
  return {pay,seconds:seconds<360000?Math.round(seconds):0}
 }
 function hear(raw){
- if(mode==='off'||panel.open)return
+ if(mode==='off'||panel.open||$('fuelDialog').open)return
  let words=raw.toLowerCase().trim()
  if(/\bstop listening\b/.test(words))return setMode("off")
  if(mode==='wake'){
@@ -108,14 +108,16 @@ function hear(raw){
  if(data.seconds)time.value=duration(data.seconds/60)
  if(Number.isFinite(data.pay))pay.value=(data.pay/100).toFixed(2)
  if(/\benter\b/.test(words)){
-  if(!minutes(time.value))return speak('I cannot display a result. No dash-time was entered.')
+  if(!minutes(time.value)&&!(tripMinutes({accepted:entry.elements.accepted.value,delivered:entry.elements.delivered.value})>0))return speak('I cannot display a result. No dash-time was entered.')
   if(!Number.isFinite(cents(pay.value)))return speak('I cannot calculate a result. No compensation was entered.')
   time.setCustomValidity('')
   pay.setCustomValidity('')
+  const before=rows.length
   entry.requestSubmit()
+  if(rows.length===before)return speak('Check the optional dash details before saving.')
   const r=rows[rows.length-1]
   setMode('ready')
-  return speak(rate(r.c,r.m).replace('/hr',' per hour')+(r.c*60>=stylePrefs.dash*100*r.m?'. Target met.':'. Below target.'))
+  return speak(dashRate(r).replace('/hr',' per hour')+(netPay(r)*60>=Math.round(stylePrefs.dash*100)*elapsed(r)?'. Target met.':'. Below target.'))
  }
  const captured=[data.seconds?duration(data.seconds/60):'',Number.isFinite(data.pay)?money(data.pay):''].filter(Boolean)
  speak(captured.join(', ')||(/\brecord\b/.test(words)?'Recording.':'Say a duration or dollar amount.'))

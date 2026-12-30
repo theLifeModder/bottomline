@@ -58,6 +58,7 @@ output{display:block;color:var(--green);font-size:27px;font-weight:bold;margin-t
 <div id="new"></div>
 </main>
 <dialog id="panel"></dialog>
+<dialog id="fuelDialog" aria-labelledby="fuelTitle"></dialog>
 <div hidden id="ghost"></div>
 <div hidden id="bin"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><br>Drop to delete</div>
 <div hidden id="toast" role="status">Dash deleted <button>Undo</button></div>
@@ -65,6 +66,10 @@ output{display:block;color:var(--green);font-size:27px;font-weight:bold;margin-t
 <div id="mic" hidden role="status"></div>
 <div id="notice" hidden role="alert"></div>
 <script src="app.js"></script>
+<script src="maps.js"></script>
+<script src="fuel.js"></script>
+<script src="delivery.js"></script>
+<script src="imports.js"></script>
 <script src="tools.js"></script>
 <script src="accounts.js"></script>
 <script src="voice.js"></script>

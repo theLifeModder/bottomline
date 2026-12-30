@@ -19,8 +19,16 @@ function accountTools(){
  <button onclick="resetPassword()">Reset password</button>`:
  '<button onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button>'
 }
+function refreshPickers(){
+ document.querySelectorAll('.trip select[name=vehicleId]').forEach(old=>{
+  const next=vehiclePicker(old.value)
+  old.replaceWith(next)
+  connectVehicle(next,next.form.elements.mpg)
+ })
+}
 function logout(){
  sessionStorage.removeItem('active')
+ refreshPickers()
  window.Device?.cancelRead()
  target=null
  applyTheme('dark')
@@ -79,6 +87,7 @@ function auth(create){
     saveAccounts()
    }else if(!a||a.hash!==hash)throw Error('Incorrect username or password.')
    sessionStorage.active=a.id
+   refreshPickers()
    applyTheme(a.preferences['ui-preference'])
    dismiss()
    notify('Logged in as '+a.username)
@@ -160,6 +169,7 @@ function vehicleForm(id){
     a.vehicles.push(key)
    }
    saveAccounts()
+   refreshPickers()
    vehicles()
   })
 }

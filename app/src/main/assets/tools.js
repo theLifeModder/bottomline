@@ -53,7 +53,7 @@ function boot(){
 }
 function longTotals(){
  const all=[...historyRows,...rows]
- show(`<h2>Long-running totals</h2><p>Includes archived and current dashes. Gas is entered separately for each calculation.</p>
+ show(`<h2>Long-running totals</h2><p>Includes archived and current dashes. Saved session shares and individual gas costs are included.</p>
  <button id="week">This week (Monday to today)</button>
  <button id="all">All time · ${all.length} dashes</button>
  <button id="history">View archive</button>`)
@@ -61,12 +61,20 @@ function longTotals(){
   const start=new Date()
   start.setHours(0,0,0,0)
   start.setDate(start.getDate()-(start.getDay()+6)%7)
-  totals(all.filter(r=>r.when>=+start),'This week','weekly')
+  totals(all.filter(r=>dashDate(r)>=+start&&dashDate(r)<=Date.now()),'This week','weekly')
  }
  $('all').onclick=()=>totals(all,'All time','all')
- $('history').onclick=()=>show('<h2>Archive</h2>'+historyRows.map((r,i)=>`<details><summary>${esc(title(r,i))} · ${rate(r.c,r.m)}</summary>
- <p>${new Date(r.when).toLocaleString()} · ${duration(r.m)} · ${money(r.c)}</p>
+ $('history').onclick=viewHistory
+}
+function viewHistory(){
+ show('<h2>Archive</h2>'+historyRows.map((r,i)=>`<details><summary>${esc(title(r,i))} · ${dashRate(r)}</summary>
+ <p>${new Date(dashDate(r)).toLocaleString()} · ${duration(elapsed(r))} · ${money(r.c)} gross · ${money(gasFor(r))} gas</p>
+ <button onclick="editHistory(${i})">Edit details</button>
  <button onclick="dropHistory(${i})">Delete permanently</button></details>`).join(''))
+}
+function editHistory(i){
+ show('<h2>Archived dash</h2>')
+ panel.lastElementChild.before(form(i,historyRows[i],null,true))
 }
 function dropHistory(i){
  show('<h2>Delete archived dash?</h2><button class="primary" id="drop">Delete permanently</button>')
@@ -74,47 +82,6 @@ function dropHistory(i){
   historyRows.splice(i,1)
   localStorage.archive=JSON.stringify(historyRows)
   longTotals()
- }
-}
-let target
-function importDash(){
- if(!authorized())return
- const all=[...rows,...historyRows]
- if(!all.length)return show('<p>Enter a dash first.</p>')
- show('<h2>Add app data to dash</h2>'+all.map((r,i)=>`<button data-row="${i}">${esc(title(r,i))} · ${i<rows.length?'Current':'Archived'} · ${new Date(r.when).toLocaleDateString()} · ${money(r.c)}</button>`).join(''))
- panel.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{
-  target=all[b.dataset.row]
-  show(`<h2>Replace time and pay?</h2><p>${esc(target.name)} contains ${duration(target.m)} and ${money(target.c)}. Check the new values before saving.</p><button class="primary" onclick="beginRead()">Overwrite</button>`)
- })
-}
-function beginRead(){
- show(`<h2>Import from Dasher</h2>
- <p>Optional screen access reads visible Dasher text once on request, on this device. Only time and pay are saved after confirmation. No account history API is connected.</p>
- <button id="access">Open accessibility settings</button>
- <button class="primary" id="read">Read visible Dasher screen</button>
- <p id="status">Use split screen or switch to Dasher within 30 seconds. You can also paste offer text below.</p>
- <textarea id="paste" placeholder="$12.50 · 35 min"></textarea><button id="preview">Preview pasted data</button>`)
- $('access').onclick=()=>window.Device?.access()
- $('read').onclick=()=>{
-  $('status').textContent=window.Device?.readOffer()?'Waiting up to 30 seconds. Show the Dasher offer, then return here.':'Enable Bottomline in Accessibility first, or paste below.'
- }
- $('preview').onclick=()=>previewOffer($('paste').value)
-}
-function previewOffer(text){
- if(!$('status')||!panel.open||!user())return
- const values=parseSpeech(text.toLowerCase())
- if(!values.seconds||!Number.isFinite(values.pay)){
-  $('status').textContent='No single time and pay pair found. Paste just the duration and pay, or edit the dash manually.'
-  return
- }
- const m=values.seconds/60,c=values.pay
- show(`<h2>Confirm import</h2><p>${esc(target.name)} · ${duration(m)} · ${money(c)} · ${rate(c,m)}</p><button class="primary" id="confirm">Save time and pay</button>`)
- $('confirm').onclick=()=>{
-  if(!user())return
-  Object.assign(target,{m,c})
-  localStorage.archive=JSON.stringify(historyRows)
-  render()
-  dismiss()
  }
 }
 const stylePrefs=Object.assign({dash:20,daily:20,weekly:20,good:'#32f58b',bad:'#ff4055',size:21,weight:700,family:'sans-serif',volume:85,keyword:''},JSON.parse(localStorage.stylePrefs||'{}'))

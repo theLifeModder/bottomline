@@ -26,7 +26,7 @@ function valid(input,ok,message){
  input.oninput=()=>input.setCustomValidity('')
  return input.reportValidity()
 }
-function form(i,row,draft){
+function form(i,row,draft,archived=false){
  const f=document.createElement('form')
  const defaultName=nameFor(i)
  const action=row?'<button type="button">Delete</button>':
@@ -47,7 +47,7 @@ function form(i,row,draft){
   dashName.value=row.name
   time.value=duration(row.m)
   pay.value=(row.c/100).toFixed(2)
-  first.onclick=()=>removeRow(i)
+  first.onclick=()=>archived?dropHistory(i):removeRow(i)
  }else{
   const field=f.querySelector('.name-field')
   field.hidden=true
@@ -67,13 +67,25 @@ function form(i,row,draft){
    if(!draft.querySelector('.name-field').hidden)expandName(draft.elements.dashName.value)
   }
  }
+ const collectTrip=mountTrip(f,row,draft)
  time.onblur=()=>{if(minutes(time.value))time.value=duration(minutes(time.value))}
  f.onsubmit=e=>{
   e.preventDefault()
-  const m=minutes(time.value),c=cents(pay.value)
+  const details=collectTrip()
+  if(!details)return
+  const actual=tripMinutes(details)
+  const m=minutes(time.value)||(time.value.trim()?0:actual),c=cents(pay.value)
   if(!valid(time,m>0,'Enter minutes or HH:MM, greater than zero.')||
      !valid(pay,Number.isFinite(c),'Use dollars and up to two cents digits.'))return
-  rows[i]={m,c,name:dashName.value.trim()||defaultName,when:row?.when||Date.now()}
+  const updated={...row,m,c,details,name:dashName.value.trim()||defaultName,when:row?.when||Date.now()}
+  if(archived){
+   historyRows[i]=updated
+   localStorage.archive=JSON.stringify(historyRows)
+   viewHistory()
+   return
+  }
+  if(details.gallonPrice)localStorage.pumpPrice=details.gallonPrice
+  rows[i]=updated
   if(!row)f.remove()
   render()
   if(!row)$('new').scrollIntoView({block:'nearest'})
@@ -81,6 +93,7 @@ function form(i,row,draft){
  return f
 }
 function render(){
+ setShares()
  rows.forEach((r,i)=>{
   if(!r.when)r.when=Date.now()
   if(!r.name)r.name=nameFor(i)
@@ -92,9 +105,9 @@ function render(){
  list.innerHTML=''
  rows.forEach((row,i)=>{
   const a=document.createElement('article')
-  a.innerHTML='<button class="rate" aria-expanded="false">'+esc(title(row,i))+': '+rate(row.c,row.m)+'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
+  a.innerHTML='<button class="rate" aria-expanded="false">'+esc(title(row,i))+': '+dashRate(row)+'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
   const b=a.firstChild
-  b.style.color=colorFor(row.c,row.m)
+  b.style.color=colorFor(netPay(row),elapsed(row))
   b.onclick=()=>{
    const open=a.children.length===1
    if(open)a.append(form(i,row))
@@ -152,6 +165,7 @@ function draggableRow(b,i){
  }
 }
 function dismiss(){
+ if($('fuelDialog').open){closeFuel();return true}
  if(!panel.open)return false
  window.Device?.cancelRead()
  panel.close()
@@ -176,7 +190,10 @@ let historyRows=JSON.parse(localStorage.archive||'[]')
 function clearDay(){
  show('<h2>Finish this list?</h2><p>Archive these dashes for long-running totals, or permanently delete this list.</p><button id="archive" class="primary">Archive and start fresh</button><button id="clear">Delete current list</button>')
  function clear(){
+  $('new').replaceChildren()
   rows=[]
+  localStorage.removeItem('sessionGas')
+  localStorage.removeItem('pumpPrice')
   localStorage.removeItem('ran')
   render()
   dismiss()
@@ -191,7 +208,7 @@ function clearDay(){
 function subset(){
  if(!rows.length)return show('<p>Enter a dash first.</p>')
  show('<h2>Run totals for subset</h2>'+rows.map((r,i)=>
-  `<label class="choice"><input type="checkbox" value="${i}">${esc(title(r,i))} · ${duration(r.m)} · ${money(r.c)}</label>`).join('')+
+  `<label class="choice"><input type="checkbox" value="${i}">${esc(title(r,i))} · ${duration(elapsed(r))} · ${money(r.c)}</label>`).join('')+
  '<p role="alert"></p><button class="primary" id="run">Run totals</button>')
  $('run').onclick=()=>{
   const picked=Array.from(panel.querySelectorAll(':checked'),el=>rows[+el.value])
@@ -201,23 +218,38 @@ function subset(){
 }
 function totals(items,heading='Daily totals',kind='daily'){
  if(!items.length)return show('<p>No dashes in this period.</p>')
- const m=items.reduce((sum,r)=>sum+r.m,0)
+ const session=items===rows
+ const m=items.reduce((sum,r)=>sum+elapsed(r),0)
  const c=items.reduce((sum,r)=>sum+r.c,0)
+ const overrides=items.filter(r=>fuelOverride(r.details)!==null).length
  show(`<h2>${heading}</h2><p>${items.length} selected · ${duration(m)} · ${money(c)} gross</p>
- <form id="gasForm"><label for="gas">Gas cost (optional)</label>
- <input id="gas" inputmode="decimal" placeholder="$0.00">
- <button class="primary">Calculate</button><output></output><p id="net"></p></form>`)
+ <form id="gasForm"><label for="gas">${session?'Session':'Period'} gas cost ($)</label>
+ <input id="gas" inputmode="decimal" placeholder="${session?'$0.00':'Use saved gas'}">
+ <p>Split by ${splitBasis(items)}. ${overrides} individual override${overrides===1?'':'s'} replace only their own shares.
+ ${session?'Clear to remove session gas.':'Leave blank to keep saved shares. This calculation does not change them.'}</p>
+ <button class="primary">Calculate</button><output></output><p id="net"></p><div id="allocation"></div></form>`)
  const gas=$('gas'),out=panel.querySelector('output')
- gas.oninput=()=>{gas.setCustomValidity('');out.textContent=$('net').textContent=''}
+ if(session&&localStorage.sessionGas)gas.value=(Number(localStorage.sessionGas)/100).toFixed(2)
+ gas.oninput=()=>{gas.setCustomValidity('');out.textContent=$('net').textContent=$('allocation').textContent=''}
  $('gasForm').onsubmit=e=>{
   e.preventDefault()
   const cost=cents(gas.value.trim()||'0')
   gas.setCustomValidity(Number.isFinite(cost)?'':'Enter a gas cost such as 12.50.')
   if(!gas.reportValidity())return
   if(kind==='daily')localStorage.ran='yes'
-  out.textContent=rate(c-cost,m)+' net'
-  out.style.color=colorFor(c-cost,m,kind)
-  $('net').textContent=money(c-cost)+' after gas'
+  if(session){
+   if(cost)localStorage.sessionGas=String(cost)
+   else localStorage.removeItem('sessionGas')
+   render()
+  }
+  const shares=gas.value.trim()?splitGas(items,cost):items.map(r=>r.share||0)
+  const charges=items.map((r,i)=>gasFor(r,shares[i]))
+  const applied=charges.reduce((a,b)=>a+b,0)
+  out.textContent=rate(c-applied,m)+' net'
+  out.style.color=colorFor(c-applied,m,kind)
+  $('net').textContent=money(c-applied)+' after '+money(applied)+' gas'
+  $('allocation').innerHTML='<details><summary>Gas by dash</summary>'+items.map((r,i)=>
+   `<p>${esc(title(r,i))} · ${money(charges[i])}${fuelOverride(r.details)!==null?' instead of '+money(shares[i]):''}</p>`).join('')+'</details>'
   gas.blur()
  }
 }

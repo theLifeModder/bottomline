@@ -12,6 +12,8 @@ import org.json.JSONObject;
 
 public class Main extends Activity {
     private WebView app;
+    private final MapsGateway maps=new MapsGateway(this);
+    private final Connections connections=new Connections(this);
     private boolean listening, requesting, visible;
 
     @Override public void onCreate(Bundle state) {
@@ -67,6 +69,12 @@ public class Main extends Activity {
                 catch(ActivityNotFoundException e){emit("notify","No email app available. Set one up and request a new code.");}
             });
         }
+        @JavascriptInterface public void mapsRequest(int id,String action,String stops) {
+            runOnUiThread(()->maps.request(id,action,stops));
+        }
+        @JavascriptInterface public void drive(int id,String deliveryId) {
+            runOnUiThread(()->connections.drive(id,deliveryId));
+        }
         @JavascriptInterface public void access() {
             runOnUiThread(()->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         }
@@ -113,6 +121,8 @@ public class Main extends Activity {
     @Override protected void onDestroy(){
         VoiceService.end(this);
         if(OfferReader.instance!=null)OfferReader.instance.cancel();
+        maps.close();
+        connections.close();
         app.destroy();
         super.onDestroy();
     }

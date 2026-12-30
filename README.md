@@ -1,4 +1,4 @@
-# Bottomline v-0.2.2-devonly
+# Bottomline v-0.2.3-devonly
 
 An Android 8+ calculator for comparing delivery offers. Use a current Android System WebView. Tap the numbered dash name to customize it, or leave the default. Enter 30 for half an hour or 0130 for 90 minutes, then enter pay in dollars. Tap a result to edit the name, time or pay. Open **⋮ → Instructions** to search the guide.
 
@@ -25,7 +25,7 @@ Upstream Linux SDK binaries may be x86-only. Termux builds require compatible ho
 
 ```sh
 bash build.sh
-# app/build/outputs/apk/shell/Bottomline-v-0.2.2-devonly.apk
+# app/build/outputs/apk/shell/Bottomline-v-0.2.3-devonly.apk
 ```
 
 Requires Bash, JDK 17, sed, zip, aapt, d8, zipalign and apksigner. ANDROID_HOME supplies the defaults. To override paths set TOOLS to the directory containing native Build Tools and PLATFORM to the android.jar file. The shell script packages the current Java and web assets directly. Use Gradle for future Kotlin sources or external dependencies.
@@ -44,8 +44,19 @@ The shell build creates .signing/dev.jks when absent. If present, Gradle debug b
 
 ## Test and integration boundaries
 
-Run node test.cjs with Playwright installed and CHROME pointing to Chromium. The browser suite simulates speech input and the mail composer. This application ID installs separately from the original builds. Their data stays with the original app. On a device, test, both orientations, split screen, microphone and accessibility permission denial, actual speech playback, returning from the mail app and Dasher preview before using any personal information.
+Run node test.cjs with Playwright installed and CHROME pointing to Chromium. The browser suite simulates speech input and the mail composer. This application ID installs separately from the original builds. Their data stays with the original app. On a device, test both orientations, split screen, microphone and accessibility permission denial, actual speech playback, returning from the mail app and Dasher preview before using any personal information.
 
-The app requests no Internet permission. Android speech and mail providers can use the network. Screen import is opt-in, limited to the Dasher package, and requires a review step. No private driver API is used. Gas applies per calculation. Original undated rows receive the migration time.
+The WebView blocks network requests. Native HTTPS is used for opt-in routing and Drive delivery status. Android geocoding, Maps, speech and mail providers may use the network. Screen import is opt-in, limited to the Dasher package, and requires a review step. No private driver API is used. Manual dash gas or the mileage estimate replaces just that dash's session share. Original undated rows receive the migration time.
 
 Accounts, password history and vehicles use WebView local storage on this device. Passwords use salted PBKDF2-SHA256 verifiers. Local profiles are a convenience on a trusted device, not a security boundary. Use test data. Reset codes use the device mail composer and require the current password. There is no server, remote mailbox verification, dbapi adapter or cross-device sync.
+
+
+## Maps and delivery data
+
+Use the shared Maps.search(place), Maps.directions(stops) and Maps.distance(stops) promises in assets/maps.js. The bridge validates ordered stops and accepts no arbitrary URL. Native MapsGateway opens [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) in the app or browser. A search or directions link cannot return distance. The RouteProvider implementation uses Android Geocoder and the [OSRM driving API](https://project-osrm.org/docs/v5.24.0/api/) for small-scale development. Do not send private locations to the public demo. Use manual miles or configure private infrastructure before production. [OpenStreetMap attribution](https://www.openstreetmap.org/copyright).
+
+To switch distance providers, implement MapsGateway.RouteProvider and choose it in the constructor. Preserve the ordered route and the response fields miles and stops. For [Google Routes](https://developers.google.com/maps/documentation/routes/compute_route_directions) use an authenticated server and keep credentials there. Request distanceMeters and divide by 1609.344. Review provider policies, attribution, storage rules and user disclosures before switching.
+
+The business lookup uses [DoorDash Drive Get Delivery](https://developer.doordash.com/en-US/api/drive/) with the external delivery ID and a temporary JWT entered in a native dialog. No account-wide driver feed is connected. The lookup does not store tokens or derive driver compensation from order totals. Pasted [Argyle gig data](https://docs.argyle.com/api-reference/gigs) requires a supported source and authorized export. No Argyle account connection is bundled. Use test data only. All stored dash details are visible to anyone with access to Bottomline on this device.
+
+Run node delivery-test.cjs for pricing, actual times, import and mocked routing. Run node tablet.cjs for phone, split-window and tablet regression checks. Set SHOTS to a directory to save screenshots. Tests simulate native callbacks. Verify real network lookups and Android keyboard behavior separately.
