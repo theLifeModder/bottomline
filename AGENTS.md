@@ -1,0 +1,19 @@
+# Bottomline project instructions
+
+These instructions apply only to Bottomline. Add the owner's new design goals and requirements here as they arrive. Preserve the reasoning behind deliberate details. Record unresolved product decisions for the owner instead of inventing missing commands or changing behavior to simplify implementation.
+
+## Experience first
+
+- Start by asking what will make a driver's work easier, safer and less frustrating. Choose a design only after considering that experience. Aim for a calm, welcoming app that can improve someone's mood during a difficult shift.
+- Keep the immediate offer comparison simple. The primary action is time plus pay for a clear hourly result. Keep secondary tools discoverable without crowding it. Keep touch, speech, tablets, split windows, accessibility and editable local records in mind.
+- Never interrupt ordinary conversation with errors. Require intentional command phrases outside explicit contexts. Within a command, use the recognized part to explain the specific mistake and demonstrate the correction. Protect drafts, avoid accidental submissions and preserve local data.
+- Give every function searchable, precise instructions. Treat help for beginners as a first-class feature. Keep examples, aliases, short summaries, long explanations and tests current when behavior changes.
+- Design for many more versions. Use shared boundaries for maps, voice, data and help. Keep the Android speech transport separate from contextual grammar, intent parsing, dialogs and UI actions. Do not give a word like “end” the same meaning in every context.
+
+## Voice contract under development
+
+- Use configurable multiword triggers. Include Bottomline add, enter, navigate, use and select, plus the separately specified settings and help commands. Recognize “bottom line” as well. Default end-of-speech silence is 1.5 seconds, configurable. Bottomline end always ends capture. Only navigate should request foreground by default, with a setting to disable that request.
+- Model the spoken CLI as command, subcommands, type descriptor, optional further subcommands and field designators with arguments. Add dash accepts pay, time, data in either order, details with next and end or enter, and bonus. Stage without enter. Distinguish pending bonus from pending data. Provide a compact bonus control beside each dash name and recalculate after changes.
+- Settings reading is interactive for five seconds after playback. Read menu titles in screen order and label submenus. Help uses ten seconds, repeat, explain, quick or quickly, topic selection, search and “that one”. Include CLI as a top-level topic. Split the tree into specific leaves, explain each level and include at least 200 keyword topics with five to ten alternate forms each. Short answers have at most three sentences.
+- Keep unspecified features and usage open for the owner. Report CLI gaps and supply a separate file of suggested UX improvements for review. Hold version changes until the owner has reviewed proposals and approved work is complete.
+- Commit and push each coherent change promptly to preserve handoff points. Keep signing keys, credentials, build products and real customer records out of Git. Preserve both shell and Gradle build paths. Verify behavior with automated tests and identify anything that still needs a real Android device.
