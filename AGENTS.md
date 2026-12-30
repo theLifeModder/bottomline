@@ -22,6 +22,12 @@ These instructions apply only to Bottomline. Add the owner's new design goals an
 
 ## Commit messages
 
-- Start every commit with `MMDDYYYY--X.Y.Z--scope--short-hyphenated-summary`. Leave line two blank. Begin the ordinary title or opening paragraph on line three.
+- Start every commit with `MMDDYYYY--0.X.Y.Z--scope--short-hyphenated-summary`. Leave line two blank. Begin the ordinary title or opening paragraph on line three.
 - Use the commit date, the applicable numeric version and a summary specific to the change. Use four numeric components for versions beginning with 0.3, where the initial zero marks a development build. Preserve older release numbering. Follow any exact header supplied by the owner, even if its version differs from the Android version.
 - Derive the scope from the files in the commit. Use the deepest directory that contains every changed path, relative to the repository root. For a single file, use its containing directory. Use `project-wide` when the common directory is the repository root.
+
+## Themes and list layout
+
+- Choose evocative theme names that bring a pleasant memory or place to mind. Match each name to its colors, artwork and logo. Preserve existing choices, readable results and easy-to-reach touch targets across phone, tablet and split-screen layouts.
+- Use the tall logo until the list including its input line occupies two thirds of the app window. Then use the compact wordmark. Both are hands-free buttons. Keep the entire logo and entry controls in view while just the saved rows scroll. After a data change return to the newest row directly above the entry.
+- Starting with v-0.3.0.0-voice-update, a development version uses a leading zero before the three release components. Use all four numbers in commit headers, the Android manifest, version.properties and tags.
