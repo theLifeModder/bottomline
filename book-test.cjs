@@ -5,6 +5,7 @@ const dir='app/src/main/assets/'
 const sources=['command.js','help-tree.js',...fs.readdirSync(dir).filter(f=>f.startsWith('book-'))]
 const book=vm.runInNewContext(sources.map(n=>fs.readFileSync(dir+n,'utf8')).join('\n')+'\nHelpBook')
 const leaves=book.topics.filter(t=>!t.children.length)
+assert.ok(leaves.length>=200)
 for(const t of book.topics){
  const keys=[t.title,...t.aliases]
  assert.ok(keys.length>=6&&keys.length<=11,t.title)
