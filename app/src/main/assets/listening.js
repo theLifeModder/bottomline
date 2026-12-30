@@ -88,7 +88,17 @@ function converse(text,reply,timeout,onQuiet){
  interaction={reply,timeout,onQuiet}
  speak(text)
 }
+// Error recovery must demonstrate phrases the driver can actually say.
+function activeExamples(text){
+ const configured=triggers()
+ return text.replace(/\bBottomline (add|navigate|settings|enter|help)\b/gi,(example,action)=>{
+  const key=action.toLowerCase()
+  const phrase=configured.find(([name,c])=>c===key&&Spoken.normalize(name)===Spoken.normalize(example))||configured.find(([,c])=>c===key)
+  return !phrase||Spoken.normalize(phrase[0])===Spoken.normalize(example)?example:phrase[0]
+ })
+}
 function speak(text,next){
+ text=activeExamples(text)
  scheduleVoice(-1,null)
  afterSpeech=next
  lastSpoken=text

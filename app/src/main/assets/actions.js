@@ -15,6 +15,7 @@ function hear(raw){
   return legacyHear(raw)
  }
  interaction=null
+ if(mode==='record')setMode('wake')
  const {command,args}=intent
  if(command==='record'){
   setMode('ready')
@@ -57,7 +58,9 @@ function applySpoken(parsed){
   if(group)group.open=true
  }
  if(parsed.submit)return enterData()
- const what=parsed.type==='details'?Object.keys(values).length+' details':[values.time,values.pay?'$'+values.pay:''].filter(Boolean).join(', ')
+ const durationWords=values.time?values.time.split(':').map((v,i)=>Number(v)?Number(v)+' '+['hour','minute','second'][i]+(Number(v)===1?'':'s'):'').filter(Boolean).join(' '):''
+ const count=Object.keys(values).length
+ const what=parsed.type==='details'?count+(count===1?' detail':' details'):[durationWords,values.pay?'$'+values.pay:''].filter(Boolean).join(', ')
  speak(what+' ready. Say Bottomline enter to submit.')
 }
 function enterData(){

@@ -9,7 +9,7 @@ function bonusButton(row,entry,name){
  const amount=row?.extra??Number(entry?.dataset.extra||0)
  b.setAttribute('aria-label','Bonus for '+name+(amount?' · '+money(amount):''))
  b.classList.toggle('applied',!!amount)
- b.classList.toggle('pending',!!row?.pendingBonus||!!entry?.dataset.pendingBonus)
+ b.classList.toggle('pending',row?.pendingBonus!=null||entry?.dataset.pendingBonus!=null)
  b.onclick=()=>bonusDialog(row,entry,name)
  return b
 }

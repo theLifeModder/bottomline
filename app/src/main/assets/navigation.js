@@ -66,7 +66,7 @@ function navigateVoice(destination){
   ['clear day',clearDay],
   ['custom theme|themes|set custom theme',()=>{menu();themeButtons(true)}],
   ['vehicles|cars',vehicles],
-  ['add vehicle',()=>vehicleForm()],
+  ['add vehicle',vehicleForm],
   ['add app data to dash|import|import dash',importDash],
   ['login|log in|sign in',()=>auth(false)],
   ['sign up|signup',()=>auth(true)],
@@ -82,6 +82,14 @@ function navigateVoice(destination){
    if(!article.querySelector('form'))article.querySelector('.rate').click()
    article.scrollIntoView({block:'start'})
   }
+  const named=target.replace(/^(?:instructions|help) (?:for )?/,'')
+  const subject=HelpBook.lookup(named)
+  if(!open&&subject)open=()=>{
+   help()
+   $('guideSearch').value=subject.title
+   $('guideSearch').oninput()
+   $('topics').scrollIntoView({block:'start'})
+  }
   const chapter=chapters.findIndex(([title])=>spokenLabel(title)===target)
   if(!open&&chapter>=0)open=()=>{
    help()
@@ -92,7 +100,7 @@ function navigateVoice(destination){
  }
  if(!open)return speak('Say Bottomline navigate to a screen, such as settings, vehicles, daily totals or dash one.')
  if(stylePrefs.foreground!==false)window.Device?.foreground?.()
- if([preferences,resetPassword,importDash].includes(open)&&!user())return speak('This tool requires an account set up or login to function.')
+ if([preferences,resetPassword,importDash,vehicleForm].includes(open)&&!user())return speak('This tool requires an account set up or login to function.')
  if(user()&&['login','log in','sign in','sign up','signup'].includes(target))return speak('Log out first to change accounts.')
  if($('fuelDialog').open)closeFuel()
  open()
