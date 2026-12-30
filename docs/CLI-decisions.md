@@ -1,10 +1,10 @@
 # Bottomline spoken CLI decisions for the owner
 
-This is a review build at v-0.2.3-devonly, version code 5. The five add types are accounted for. Pay, time, data, details and bonus all work. The descriptions below distinguish intentionally unimplemented command families from the provisional behavior needed to test the rest.
+These decisions cover v-0.3.0.0-voice-update, version code 6. The five add types are accounted for. Pay, time, data, details and bonus all work. The descriptions below distinguish intentionally unimplemented command families from the provisional behavior needed to test the rest.
 
 ## Commands lacking a definition
 
-| Area | Decision still needed | Review build behavior |
+| Area | Decision still needed | Current behavior |
 | --- | --- | --- |
 | Bottomline use | Which objects can be used, how does a driver name one, and how long should it remain active? | The trigger is editable. No action is assigned. |
 | Bottomline select | Which objects can be selected? How should a driver select several items, inspect the selection or clear it? | The trigger is editable. It does not select or change a record. |
@@ -14,7 +14,7 @@ This is a review build at v-0.2.3-devonly, version code 5. The five add types ar
 
 ## Ambiguities in the examples
 
-1. **Trigger list.** The opening list contained five phrases. Settings and help were defined later. The review build includes all seven as editable actions, plus the reserved Bottomline end. Custom phrases are mapped to a known action. Listening starts by double tap or by opting into automatic listening.
+1. **Trigger list.** The opening list contained five phrases. Settings and help were defined later. The voice update includes all seven as editable actions, plus the reserved Bottomline end. Custom phrases are mapped to a known action. Listening starts by double tap or by opting into automatic listening.
 2. **Target for a bonus.** The command contains no dash name or number. Spoken add stages an increase on the current input line. Each saved result has its own touch button. A pending bonus follows its row if data is submitted first. How should a new voice bonus identify an already saved offer?
 3. **A second increase.** Entering another extra amount replaces the previous extra for that dash. That permits correction without double counting. Should repeated bonus commands accumulate instead? The older peak-pay breakdown stays informational because a quoted amount may already include it.
 4. **Two pending items.** The spoken prompt retains “Play data” from the request. It recognizes “data” and “bonus” as replies. Was “Say data” intended? A ten-second reply window currently leaves both items pending on silence. More than one pending saved-row bonus requires choosing a row by touch. No multi-row voice grammar was specified.

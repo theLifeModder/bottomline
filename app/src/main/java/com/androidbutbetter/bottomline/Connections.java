@@ -38,7 +38,7 @@ final class Connections {
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(15000);
         connection.setRequestProperty("Accept","application/json");
-        connection.setRequestProperty("User-Agent","Bottomline/0.2.3 (Android; https://github.com/theLifeModder/bottomline)");
+        connection.setRequestProperty("User-Agent","Bottomline/0.3.0.0-voice-update (Android; https://github.com/theLifeModder/bottomline)");
         if(jwt!=null)connection.setRequestProperty("Authorization","Bearer "+jwt);
         try{
             if(connection.getResponseCode()!=200)throw new IOException("Request failed");

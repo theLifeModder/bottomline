@@ -1,6 +1,6 @@
 # Five Bottomline improvements for review
 
-These are proposals for the owner. None has been implemented. Each keeps the initial offer entry screen focused on time and pay. Please mark each one yes, no or revise before the next version is assigned.
+These are proposals for the owner. None has been implemented. Each keeps the initial offer entry screen focused on time and pay. Please mark each one yes, no or revise.
 
 ## 1. Separate an offer from work actually completed
 

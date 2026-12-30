@@ -57,7 +57,7 @@ You can paste a Drive delivery, a Drive status event or Argyle Gigs JSON. For a 
 Authorized businesses can use DoorDash Drive with the external ID of a delivery their integration created and a temporary Drive JWT. This performs a single lookup. Never enter Dasher credentials or a signing secret. The name and original entry date stay the same. Disable the accessibility service in Android settings when no longer needed.`]
 ]
 function help(quick=false){
- show(`<h2>Instructions</h2><input id="guideSearch" aria-label="Search instructions" placeholder="Search tools or commands"><button id="expand">Read all</button><div id="guide"></div><p>Bottomline · v-0.2.3-devonly<br>Independent calculator. Unaffiliated with DoorDash.</p>`)
+ show(`<h2>Instructions</h2><input id="guideSearch" aria-label="Search instructions" placeholder="Search tools or commands"><button id="expand">Read all</button><div id="guide"></div><p>Bottomline · v-0.3.0.0-voice-update<br>Independent calculator. Unaffiliated with DoorDash.</p>`)
  const tree=document.createElement('section')
  tree.id='topics'
  $('guide').after(tree)

@@ -1,4 +1,4 @@
-# Bottomline v-0.2.3-devonly
+# Bottomline v-0.3.0.0-voice-update
 
 An Android 8+ calculator for comparing delivery offers. Use a current Android System WebView. Tap the numbered dash name to customize it, or leave the default. Enter 30 for half an hour or 0130 for 90 minutes, then enter pay in dollars. Tap a result to edit the name, time or pay. Open **⋮ → Instructions** to search the guide.
 
@@ -25,7 +25,7 @@ Upstream Linux SDK binaries may be x86-only. Termux builds require compatible ho
 
 ```sh
 bash build.sh
-# app/build/outputs/apk/shell/Bottomline-v-0.2.3-devonly.apk
+# app/build/outputs/apk/shell/Bottomline-v-0.3.0.0-voice-update.apk
 ```
 
 Requires Bash, JDK 17, sed, zip, aapt, d8, zipalign and apksigner. ANDROID_HOME supplies the defaults. To override paths set TOOLS to the directory containing native Build Tools and PLATFORM to the android.jar file. The shell script packages the current Java and web assets directly. Use Gradle for future Kotlin sources or external dependencies.
@@ -61,9 +61,9 @@ The business lookup uses [DoorDash Drive Get Delivery](https://developer.doordas
 
 Run node delivery-test.cjs for pricing, actual times, import and mocked routing. Run node tablet.cjs for phone, split-window and tablet regression checks. Set SHOTS to a directory to save screenshots. Tests simulate native callbacks. Verify real network lookups and Android keyboard behavior separately.
 
-## Hands-free review build
+## Voice update
 
-The version is intentionally unchanged while the owner reviews [open CLI decisions](docs/CLI-decisions.md) and [five experience proposals](docs/UX-review.md). No proposed feature is enabled. Use a parked vehicle and test data. This is an independent local calculator.
+The goal of this version is to make Bottomline usable without looking at the screen. Throughout the 3.x.x release cycle, the goal is to extend voice control to every action in the app. See the [open CLI decisions](docs/CLI-decisions.md) and [five proposed improvements](docs/UX-review.md) for work still under review. Use a parked vehicle and test data. This is an independent local calculator.
 
 Double tap the bottom logo to start listening. In Settings → Hands-free mode, edit command phrases, choose automatic startup, set the silence interval and prompt volume, or disable foreground requests on navigation. These examples assume the default phrases.
 
