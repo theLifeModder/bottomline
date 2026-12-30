@@ -19,7 +19,7 @@ function notify(message){
  noticeTimer=setTimeout(()=>box.hidden=true,5000)
 }
 function voiceOptions(){
- workflow('Hands-free mode',`<p>Double tap the bottom logo to listen. A keyword keeps the microphone active while this app is in front. Your Android speech provider may send audio online. Leave blank to disable wake listening.</p>
+ workflow('Hands-free mode',`<p>Double tap the bottom logo to listen. Listening continues when you switch apps. Stop from the notification or say “stop listening”. Your Android speech provider may send audio online. Leave blank to disable wake listening.</p>
  <label>Wake keyword<input name="keyword" maxlength="40" value="${esc(stylePrefs.keyword)}"></label>
  ${field('volume','Prompt volume (0–100%)','number',stylePrefs.volume,'min="0" max="100"')}`,'Save',d=>{
   d.keyword=(d.keyword||'').trim().toLowerCase()
@@ -41,7 +41,7 @@ function initVoice(){
 function setMode(next){
  mode=next
  $('mic').hidden=next==='off'
- $('mic').textContent=({wake:'Listening for “'+stylePrefs.keyword+'”',ready:'Say “record”',record:'Listening for time, pay or “enter”'})[next]+' · Tap to stop'
+ $('mic').textContent=({wake:'Listening for “'+stylePrefs.keyword+'”',ready:'Say “record”',record:'Listening for time, pay or “enter”'})[next]+' · Background mic on · Tap to stop'
  window.Device?.listen(next!=='off'&&!panel.open)
 }
 function speechFailure(reason){
@@ -82,6 +82,7 @@ function parseSpeech(text){
 function hear(raw){
  if(mode==='off'||panel.open)return
  let words=raw.toLowerCase().trim()
+ if(/\bstop listening\b/.test(words))return setMode("off")
  if(mode==='wake'){
   if(!stylePrefs.keyword||!words.includes(stylePrefs.keyword))return
   words=words.slice(words.indexOf(stylePrefs.keyword)+stylePrefs.keyword.length)
@@ -89,7 +90,6 @@ function hear(raw){
   if(!words.trim())return speak('Ready. Say record.')
  }
  const [time,pay]=$('new').querySelectorAll('input')
- if(/\bstop listening\b/.test(words))return setMode('off')
  if(/\brepeat\b/.test(words))return speak(lastSpoken||'Say record to begin.')
  if(/\bcancel\b/.test(words)){
   time.value=pay.value=''

@@ -9,21 +9,22 @@ import android.speech.tts.*;
 import java.util.*;
 
 final class Voice implements RecognitionListener {
-    private final Main host;
+    private final VoiceService host;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable start=this::startListening;
     private final TextToSpeech tts;
     private SpeechRecognizer recognizer;
-    private boolean enabled,foreground,talking,ready,busy,asking;
+    private boolean enabled,talking,ready,busy,closed;
     private int errors,utterance;
     private String queued;
     private float queuedVolume;
 
-    Voice(Main host){
+    Voice(VoiceService host){
         this.host=host;
         tts=new TextToSpeech(host,status->handler.post(()->initialize(status)));
     }
     private void initialize(int status){
+        if(closed)return;
         ready=status==TextToSpeech.SUCCESS && tts.setLanguage(Locale.US)>=0;
         if(!ready){
             if(queued!=null)fail("English text-to-speech is unavailable.");
@@ -43,7 +44,7 @@ final class Voice implements RecognitionListener {
         else schedule(350);
     }
     void say(String text,float volume){
-        if(!enabled||!foreground)return;
+        if(!enabled)return;
         stopInput();
         if(volume<=0){schedule(300);return;}
         if(!ready){
@@ -62,18 +63,10 @@ final class Voice implements RecognitionListener {
     private boolean allowed(){
         return host.checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED;
     }
-    void permissionResult(){
-        asking=false;
-        if(!allowed())fail("Allow microphone access in Android settings to use voice entry.");
-        else schedule(300);
-    }
     void enable(boolean on){
         enabled=on;
-        if(!on){stop();return;}
-        if(!allowed()&&!asking){
-            asking=true;
-            host.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},42);
-        }else schedule(400);
+        if(on)schedule(400);
+        else stop();
     }
     private void fail(String message){
         enable(false);
@@ -81,10 +74,11 @@ final class Voice implements RecognitionListener {
     }
     private void schedule(long delay){
         handler.removeCallbacks(start);
-        if(enabled&&foreground&&!talking&&!busy&&!asking)handler.postDelayed(start,delay);
+        if(enabled&&!talking&&!busy)handler.postDelayed(start,delay);
     }
     private void startListening(){
-        if(!enabled||!foreground||talking||busy||!allowed())return;
+        if(!enabled||talking||busy)return;
+        if(!allowed()){fail("Microphone access was lost.");return;}
         if(!SpeechRecognizer.isRecognitionAvailable(host)){
             fail("No Android speech recognition service. Install or enable one first.");
             return;
@@ -112,9 +106,8 @@ final class Voice implements RecognitionListener {
         talking=false;
         queued=null;
     }
-    void pause(){foreground=false;stop();}
-    void resume(){foreground=true;schedule(400);}
     void close(){
+        closed=true;
         enabled=false;
         stop();
         handler.removeCallbacksAndMessages(null);
@@ -126,7 +119,7 @@ final class Voice implements RecognitionListener {
         busy=false;
         errors=0;
         ArrayList<String> results=data.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-        if(enabled&&foreground&&results!=null&&!results.isEmpty())host.emit("hear",results.get(0));
+        if(enabled&&results!=null&&!results.isEmpty())host.emit("hear",results.get(0));
         schedule(650);
     }
     @Override public void onError(int code){

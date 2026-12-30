@@ -1,4 +1,4 @@
-# Bottomline v-0.2.0-devonly
+# Bottomline v-0.2.1-devonly
 
 An Android 8+ calculator for comparing delivery offers. Use a current Android System WebView. Enter 30 for half an hour or 0130 for 90 minutes, then enter pay in dollars. Tap a result to edit the name, time or pay. Open **⋮ → Instructions** to search the guide.
 
@@ -25,7 +25,7 @@ Upstream Linux SDK binaries may be x86-only. Termux builds require compatible ho
 
 ```sh
 bash build.sh
-# app/build/outputs/apk/shell/Bottomline-v-0.2.0-devonly.apk
+# app/build/outputs/apk/shell/Bottomline-v-0.2.1-devonly.apk
 ```
 
 Requires Bash, JDK 17, sed, zip, aapt, d8, zipalign and apksigner. ANDROID_HOME supplies the defaults. To override paths set TOOLS to the directory containing native Build Tools and PLATFORM to the android.jar file. The shell script packages the current Java and web assets directly. Use Gradle for future Kotlin sources or external dependencies.

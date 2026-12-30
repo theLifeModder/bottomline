@@ -40,3 +40,5 @@ body:has(#mic:not([hidden])){padding-bottom:175px}
 #new{scroll-margin-bottom:165px}
 #panel button,#panel p,#panel summary{overflow-wrap:anywhere}
 @media(max-height:420px){header{height:52px}h1,main>p{display:none}footer{padding:2px 0}#mic{bottom:54px}}
+.intro{color:var(--ink);font-size:16px;line-height:1.55;margin:14px 0}
+#full,.done{text-align:center}

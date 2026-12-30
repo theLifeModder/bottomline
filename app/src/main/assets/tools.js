@@ -48,6 +48,7 @@ function boot(){
  applyTheme(localStorage.theme||'dark')
  refreshStyle()
  render()
+ welcome()
  initVoice()
 }
 function longTotals(){
