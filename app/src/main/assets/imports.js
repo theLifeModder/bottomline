@@ -169,7 +169,7 @@ function previewOffer(text){
  panel.querySelectorAll('[data-candidate]').forEach(b=>b.onclick=()=>review(ranked[b.dataset.candidate].d))
 }
 function review(data){
- const labels={m:'Time',c:'Total pay'}
+ const labels={m:'Time',c:target.extra?'Total pay (replaces pay including extra bonus)':'Total pay'}
  const format=(k,v)=>k==='m'?duration(v):k==='c'?money(v):v
  const before={...target.details,m:target.m,c:target.c}
  const keys=Object.keys(data)
@@ -184,6 +184,7 @@ function review(data){
   const selected=panel.querySelectorAll(':checked')
   for(const box of selected){
    const k=box.value
+   if(k==='c')next.extra=0
    if(k==='m'||k==='c')next[k]=data[k]
    else next.details[k]=data[k]
   }

@@ -98,7 +98,8 @@ function mountTrip(f,row,draft){
  function refresh(){
   const d=read(),actual=tripMinutes(d),gas=fuelOverride(d)
   controls.time.required=!(actual>0)
-  const amount=cents(controls.pay.value)
+  const extra=Number(f.dataset.extra||0)
+  const amount=cents(controls.pay.value)+extra
   const m=actual||minutes(controls.time.value)
   let share=row?.share||0
   if(gas===null&&localStorage.sessionGas&&m>0&&(!row||rows.includes(row))){
@@ -109,6 +110,8 @@ function mountTrip(f,row,draft){
   const cost=quick.querySelector('.cost')
   cost.textContent=gas===null?(share?money(share):'Auto'):Number.isFinite(gas)?money(gas):'Check'
   const summary=[]
+  if(extra)summary.push('Extra bonus +'+money(extra))
+  if(f.dataset.pendingBonus)summary.push('Pending bonus '+money(Number(f.dataset.pendingBonus)))
   if(d.gasCost)summary.push('Manual gas')
   else if(gas!==null)summary.push('Estimated gas')
   else if(d.miles&&!share)summary.push('Use calculator for MPG and price')

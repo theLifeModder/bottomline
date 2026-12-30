@@ -46,7 +46,7 @@ function form(i,row,draft,archived=false){
  if(row){
   dashName.value=row.name
   time.value=duration(row.m)
-  pay.value=(row.c/100).toFixed(2)
+  pay.value=((row.c-(row.extra||0))/100).toFixed(2)
   first.onclick=()=>archived?dropHistory(i):removeRow(i)
  }else{
   const field=f.querySelector('.name-field')
@@ -67,6 +67,9 @@ function form(i,row,draft,archived=false){
    if(!draft.querySelector('.name-field').hidden)expandName(draft.elements.dashName.value)
   }
  }
+ f.dataset.extra=draft?.dataset.extra||row?.extra||0
+ if(draft?.dataset.pendingBonus)f.dataset.pendingBonus=draft.dataset.pendingBonus
+ if(!row)first.before(bonusButton(null,f,defaultName))
  const collectTrip=mountTrip(f,row,draft)
  time.onblur=()=>{if(minutes(time.value))time.value=duration(minutes(time.value))}
  f.onsubmit=e=>{
@@ -77,7 +80,9 @@ function form(i,row,draft,archived=false){
   const m=minutes(time.value)||(time.value.trim()?0:actual),c=cents(pay.value)
   if(!valid(time,m>0,'Enter minutes or HH:MM, greater than zero.')||
      !valid(pay,Number.isFinite(c),'Use dollars and up to two cents digits.'))return
-  const updated={...row,m,c,details,name:dashName.value.trim()||defaultName,when:row?.when||Date.now()}
+  const extra=Number(f.dataset.extra)
+  const updated={...row,m,c:c+extra,extra,details,name:dashName.value.trim()||defaultName,when:row?.when||Date.now()}
+  if(f.dataset.pendingBonus)updated.pendingBonus=Number(f.dataset.pendingBonus)
   if(archived){
    historyRows[i]=updated
    localStorage.archive=JSON.stringify(historyRows)
@@ -107,9 +112,10 @@ function render(){
   const a=document.createElement('article')
   a.innerHTML='<button class="rate" aria-expanded="false">'+esc(title(row,i))+': '+dashRate(row)+'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
   const b=a.firstChild
+  a.prepend(bonusButton(row,null,row.name))
   b.style.color=colorFor(netPay(row),elapsed(row))
   b.onclick=()=>{
-   const open=a.children.length===1
+   const open=!a.querySelector('form')
    if(open)a.append(form(i,row))
    else a.lastChild.remove()
    b.setAttribute('aria-expanded',open)

@@ -143,3 +143,15 @@ button,input,select,textarea{touch-action:manipulation}
  body{padding-bottom:0}
  #mic{bottom:8px}
 }
+article{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center}
+article>form{grid-column:1/-1}
+.bonus,.entry .bonus{width:40px;flex:none;display:grid;place-items:center;padding:0}
+.bonus span{display:grid;place-items:center;width:32px;height:28px;border-radius:9px;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+.bonus.applied span{color:var(--key);background:var(--accent)}
+.bonus.pending span{outline:2px dashed var(--accent)}
+@media(max-width:370px){
+ #new .entry{gap:3px}
+ .entry .bonus{width:32px}
+ .name-toggle svg{display:none}
+ #new .entry .primary{padding-inline:6px}
+}
