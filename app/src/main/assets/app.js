@@ -8,7 +8,7 @@ const duration=m=>{
 }
 const money=c=>(c<0?'-':'')+'$'+(Math.round(Math.abs(c)+1e-8)/100).toFixed(2)
 const rate=(c,m)=>money(c*60/m)+'/hr'
-const nameFor=i=>'Dash-'+pad(i+1)
+const nameFor=i=>'Dash '+(i+1)
 function cents(value){
  const s=value.trim().replace(/^\$/,'').replace(',','.')
  return /^(?:\d{1,7}(?:\.\d{0,2})?|\.\d{1,2})$/.test(s)?Math.round(Number(s)*100):NaN
@@ -31,15 +31,15 @@ function form(i,row,draft,archived=false){
  const defaultName=nameFor(i)
  const action=row?'<button type="button">Delete</button>':
   `<button type="button" class="name-toggle" aria-label="Edit name for ${defaultName}">
-    ${defaultName}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>
+    ${defaultName}
    </button>`
  f.innerHTML=`<label class="name-field">Dash name
    <input class="rename" name="dashName" maxlength="48" placeholder="${defaultName}" enterkeyhint="next" autocomplete="off">
   </label>
   <div class="entry${row?' edit':''}">${action}
-   <input name="time" aria-label="Expected time" placeholder="HH:MM" inputmode="numeric" maxlength="8" required>
-   <input name="pay" aria-label="Expected pay" placeholder="$0.00" inputmode="decimal" required>
-   <button class="primary" type="submit">${row?'Save':'Enter'}</button>
+   <input name="pay" aria-label="Expected pay" placeholder="$" inputmode="decimal" required>
+   <input name="time" aria-label="Expected time" placeholder="min" inputmode="numeric" maxlength="8" required>
+   <button class="primary" type="submit">${row?'Save':'Enter Data'}</button>
   </div>`
  const {dashName,time,pay}=f.elements
  const first=f.querySelector('button')
@@ -57,13 +57,15 @@ function form(i,row,draft,archived=false){
    dashName.value=value
   }
   first.onclick=()=>{
-   expandName(defaultName)
+   expandName(dashName.value||defaultName)
    dashName.focus()
    dashName.select()
   }
   if(draft){
    time.value=draft.elements.time.value
    pay.value=draft.elements.pay.value
+   dashName.value=draft.elements.dashName.value
+   first.textContent=dashName.value||defaultName
    if(!draft.querySelector('.name-field').hidden)expandName(draft.elements.dashName.value)
   }
  }
@@ -71,6 +73,23 @@ function form(i,row,draft,archived=false){
  if(draft?.dataset.pendingBonus)f.dataset.pendingBonus=draft.dataset.pendingBonus
  if(!row)first.before(bonusButton(null,f,defaultName))
  const collectTrip=mountTrip(f,row,draft)
+ if(!row){
+  const extras=document.createElement('div')
+  extras.className='draft-details'
+  extras.append(f.querySelector('.name-field'),f.querySelector('.trip'))
+  f.prepend(extras)
+  const collapse=document.createElement('button')
+  collapse.type='button'
+  collapse.className='collapse'
+  collapse.textContent='Done'
+  collapse.onclick=()=>{
+   f.querySelector('.name-field').hidden=true
+   f.querySelector('.trip').hidden=true
+   first.hidden=false
+   first.textContent=dashName.value.trim()||defaultName
+  }
+  f.querySelector('.name-field').append(collapse)
+ }
  time.onblur=()=>{if(minutes(time.value))time.value=duration(minutes(time.value))}
  f.onsubmit=e=>{
   e.preventDefault()
@@ -93,7 +112,7 @@ function form(i,row,draft,archived=false){
   rows[i]=updated
   if(!row)f.remove()
   render()
-  if(!row)$('new').scrollIntoView({block:'nearest'})
+
  }
  return f
 }
@@ -110,13 +129,17 @@ function render(){
  list.innerHTML=''
  rows.forEach((row,i)=>{
   const a=document.createElement('article')
-  a.innerHTML='<button class="rate" aria-expanded="false">'+esc(title(row,i))+': '+dashRate(row)+'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
+  a.innerHTML='<button class="rate" aria-expanded="false"><span class="dash-label">'+esc(title(row,i))+': </span><span class="amount">'+dashRate(row)+'</span><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
   const b=a.firstChild
   a.prepend(bonusButton(row,null,row.name))
   b.style.color=colorFor(netPay(row),elapsed(row))
   b.onclick=()=>{
    const open=!a.querySelector('form')
-   if(open)a.append(form(i,row))
+   if(open){
+    a.append(form(i,row))
+    measureWindow()
+    a.scrollIntoView({block:'start'})
+   }
    else a.lastChild.remove()
    b.setAttribute('aria-expanded',open)
    b.lastChild.style.transform=open?'rotate(180deg)':''
@@ -126,6 +149,7 @@ function render(){
  })
  const entry=$('new')
  entry.replaceChildren(form(rows.length,null,entry.querySelector('form')))
+ newest()
 }
 function removeRow(i){
  const [item]=rows.splice(i,1)

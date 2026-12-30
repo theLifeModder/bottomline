@@ -4,8 +4,9 @@ const currentForm=()=>$('new').querySelector('form')
 function bonusButton(row,entry,name){
  const b=document.createElement('button')
  b.className='bonus'
+ b.title='Extra bonus'
  b.type='button'
- b.innerHTML='<span aria-hidden="true">+$</span>'
+ b.innerHTML='<span aria-hidden="true"></span>'
  const amount=row?.extra??Number(entry?.dataset.extra||0)
  b.setAttribute('aria-label','Bonus for '+name+(amount?' · '+money(amount):''))
  b.classList.toggle('applied',!!amount)
@@ -27,10 +28,11 @@ function setExtra(row,entry,value){
    edit.elements.pay.dispatchEvent(new Event('input',{bubbles:true}))
   }
   const rate=article.querySelector('.rate')
-  rate.firstChild.nodeValue=row.name+': '+dashRate(row)
+  rate.querySelector('.amount').textContent=dashRate(row)
   rate.style.color=colorFor(netPay(row),elapsed(row))
   article.querySelector('.bonus').replaceWith(bonusButton(row,null,row.name))
   localStorage.rows=JSON.stringify(rows)
+  newest()
  }else{
   entry.dataset.extra=value
   delete entry.dataset.pendingBonus

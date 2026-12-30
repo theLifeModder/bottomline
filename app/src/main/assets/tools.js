@@ -10,10 +10,7 @@ function tools(){
  accountTools()
 }
 function boot(){
- $('mark').innerHTML=document.querySelector('.brand svg').outerHTML
- const resize=()=>$('logo').classList.toggle('compact',($('list').offsetHeight+$('new').offsetHeight)>=innerHeight*2/3)
- new ResizeObserver(resize).observe(document.querySelector('main'))
- window.addEventListener('resize',resize)
+ initWindow()
  applyTheme(localStorage.theme||'light')
  refreshStyle()
  render()
@@ -58,6 +55,7 @@ function colorFor(c,m,kind='dash'){
  return c*60>=Math.round(stylePrefs[kind] *100 || 0)*m?stylePrefs.good:stylePrefs.bad
 }
 function refreshStyle(){
+ document.body.classList.toggle('custom-results',!!stylePrefs.resultColors||stylePrefs.good!=='#32f58b'||stylePrefs.bad!=='#ff4055')
  for(const k of ['family','size','weight'])document.body.style.setProperty('--'+k,stylePrefs[k]+(k==='size'?'px':''))
 }
 function settings(){
@@ -74,6 +72,7 @@ function settings(){
  $('hold').onchange=e=>localStorage.hold=e.target.value
 }
 function saveStyle(data){
+ if('good' in data||'dash' in data)data.resultColors=true
  Object.assign(stylePrefs,data)
  localStorage.stylePrefs=JSON.stringify(stylePrefs)
  refreshStyle()

@@ -1,6 +1,5 @@
 :root{--bg:#111114;--ink:#fff;--surface:#232329;--accent:#ff3008;--key:#fff;--muted:#b7b7c1}
-body{background:var(--bg);color:var(--ink);--red:var(--accent);--line:color-mix(in srgb,var(--ink) 19%,var(--bg));padding-bottom:110px}
-header,main{padding:0 min(4%,22px)}
+body{background:var(--bg);color:var(--ink);--red:var(--accent);--line:color-mix(in srgb,var(--ink) 19%,var(--bg))}
 h1{font-size:27px;margin:8px 0}
 p,input::placeholder,.rate svg{color:var(--muted)}
 dialog,input,select,textarea,#ghost,#toast,#bin,#notice,#mic{background:var(--surface);color:var(--ink);border-color:var(--line)}
@@ -10,7 +9,7 @@ dialog button{height:auto;min-height:46px}
 textarea{width:100%;border-radius:10px;padding:12px;font:inherit}
 button:active,.selected,.chosen{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
 input:focus,textarea:focus{outline:2px solid var(--accent)}
-.primary,.brand svg,#mark svg,#bin.hot{background:var(--accent);color:var(--key)}
+.primary,#bin.hot{background:var(--accent);color:var(--key)}
 label{margin:12px 0;gap:10px}
 .choice{justify-content:flex-start;overflow-wrap:anywhere}
 input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex-shrink:0}
@@ -19,15 +18,9 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex-shri
 .modes{display:flex;gap:6px}
 .modes button{text-align:center}
 .dim{opacity:.55}
-footer{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,var(--bg) 26%);text-align:center;padding:20px 0 12px;pointer-events:none}
-#logo{display:inline-flex;align-items:center;gap:9px;font-size:23px;letter-spacing:-1px;touch-action:manipulation;pointer-events:auto}
-#mark svg{width:46px;height:46px;border-radius:15px;padding:7px;display:block}
-.compact strong{display:none}
-.compact #mark svg{width:32px;height:32px;border-radius:10px}
 #bin,#toast,#ghost,#mic,#notice{z-index:4;box-shadow:0 3px 18px #0005}
-#notice,#mic{position:fixed;left:50%;transform:translateX(-50%);width:min(94%,480px);border-radius:14px;padding:16px;text-align:center}
+#notice{position:fixed;left:50%;transform:translateX(-50%);width:min(94%,480px);border-radius:14px;padding:16px;text-align:center}
 #notice{top:12px;font-size:23px;font-weight:bold;z-index:6;pointer-events:none}
-#mic{bottom:80px;padding:4px 12px}
 .rate,output{font-family:var(--family,sans-serif);font-weight:var(--weight,700);font-size:var(--size,21px);overflow-wrap:anywhere}
 .rate{height:auto;min-height:68px;padding:13px 0}
 .rate svg{flex-shrink:0}
@@ -36,15 +29,11 @@ footer{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,var(
 #new .name-field{margin:17px 0 0}
 .name-field:not([hidden])+.entry{padding-top:10px}
 .entry .name-toggle{padding:0 2px}
-.name-toggle svg{width:14px;height:14px;vertical-align:-2px;margin-left:2px;color:var(--muted)}
 details{border-bottom:1px solid var(--line);padding:13px 0}
 summary{cursor:pointer;font-weight:bold}
 #guide p{white-space:pre-line}
 #guideSearch{position:sticky;top:0}
-body:has(#mic:not([hidden])){padding-bottom:175px}
-#new{scroll-margin-bottom:165px}
 #panel button,#panel p,#panel summary{overflow-wrap:anywhere}
-@media(max-height:420px){header{height:52px}h1,main>p{display:none}footer{padding:2px 0}#mic{bottom:54px}}
 .intro{color:var(--ink);font-size:16px;line-height:1.55;margin:14px 0}
 #full,.done{text-align:center}
 .trip{white-space:normal;text-align:left;font-size:15px}
@@ -89,26 +78,16 @@ dialog .entry button{padding:0 7px}
 #panel .entry button{min-height:44px}
 
 /* Follow the current window rather than device orientation or user agent. */
-html{scroll-padding-bottom:110px}
 dialog{max-width:calc(100vw - 24px)}
 #panel label:not(.choice)>input{min-width:0}
 button,input,select,textarea{touch-action:manipulation}
 #new form,.trip,.trip>*,#panel form,.name-field{min-width:0}
 .trip textarea{overflow-wrap:anywhere}
 @media(min-width:600px){
- body{min-height:100vh;background:radial-gradient(ellipse 62% 380px at 50% -180px,color-mix(in srgb,var(--accent) 15%,transparent),transparent),var(--bg)}
- header,main{max-width:880px;width:92%;padding:0}
- header{height:94px}
  header button{width:50px}
  .brand{font-size:26px}
- .brand svg{width:42px;height:42px}
- main{padding:28px 32px 12px;border-radius:24px;border:1px solid var(--line);background:var(--bg);box-shadow:0 12px 48px #00000010}
- main h1{font-size:30px;margin:0 0 6px}
- main>p{font-size:16px;margin-bottom:24px}
  main .entry{gap:14px;padding:22px 0 16px;font-size:16px}
  main .entry button, main .entry input{height:54px}
- main .entry .primary{min-width:100px}
- main .entry .name-toggle{min-width:100px}
  main .fuel{padding-bottom:20px}
  main .fuel-row{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:12px}
  main .fuel-row input,main .fuel-row button{height:52px}
@@ -125,36 +104,13 @@ button,input,select,textarea{touch-action:manipulation}
  #fuelDialog .trip-field label,.trip label{font-size:15px}
  #fuelDialog .trip-field label,#fuelDialog .trip-field input{margin-block:5px}
  #fuelDialog .trip-field select{margin-top:6px}
- #logo{font-size:25px}
-}
-@media(min-width:960px){
- main,header{max-width:940px}
- main{padding:36px 44px 16px}
- header{height:106px}
- main .entry{gap:18px}
- main .entry .primary{min-width:136px}
 }
 @media(max-height:480px){
- header{height:52px}
- main h1,main>p{display:none}
- main{padding-block:0}
  dialog{max-height:94vh;padding:14px 18px}
- footer{position:static;padding:4px 0;background:none}
  body{padding-bottom:0}
- #mic{bottom:8px}
 }
 article{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center}
 article>form{grid-column:1/-1}
-.bonus,.entry .bonus{width:40px;flex:none;display:grid;place-items:center;padding:0}
-.bonus span{display:grid;place-items:center;width:32px;height:28px;border-radius:9px;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line)}
-.bonus.applied span{color:var(--key);background:var(--accent)}
-.bonus.pending span{outline:2px dashed var(--accent)}
-@media(max-width:370px){
- #new .entry{gap:3px}
- .entry .bonus{width:32px}
- .name-toggle svg{display:none}
- #new .entry .primary{padding-inline:6px}
-}
 #speechForm label{white-space:normal}
 #speechForm [type=checkbox]{width:22px}
 #speechForm [type=number]{text-align:left;padding-inline:12px}

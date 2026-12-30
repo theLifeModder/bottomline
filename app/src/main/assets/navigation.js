@@ -30,7 +30,7 @@ function navigateVoice(destination){
  const goHome=()=>{while(dismiss()){}}
  const goToDraft=()=>{
   goHome()
-  currentForm().scrollIntoView({block:'center'})
+  newest()
  }
  const showGroup=i=>{
   goToDraft()
@@ -42,7 +42,7 @@ function navigateVoice(destination){
   if(section){section.open=true;section.scrollIntoView({block:'start'})}
  }
  const pages=[
-  ['home|main|main view|main screen|calculator|dash calculator',()=>{goHome();scrollTo(0,0)}],
+  ['home|main|main view|main screen|calculator|dash calculator',()=>{goHome();newest()}],
   ['new dash|entry|new entry',goToDraft],
   ['dash details|details|customer',()=>showGroup(-1)],
   ['vehicle and locations|locations',()=>showGroup(0)],
