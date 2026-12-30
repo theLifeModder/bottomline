@@ -60,3 +60,45 @@ To switch distance providers, implement MapsGateway.RouteProvider and choose it 
 The business lookup uses [DoorDash Drive Get Delivery](https://developer.doordash.com/en-US/api/drive/) with the external delivery ID and a temporary JWT entered in a native dialog. No account-wide driver feed is connected. The lookup does not store tokens or derive driver compensation from order totals. Pasted [Argyle gig data](https://docs.argyle.com/api-reference/gigs) requires a supported source and authorized export. No Argyle account connection is bundled. Use test data only. All stored dash details are visible to anyone with access to Bottomline on this device.
 
 Run node delivery-test.cjs for pricing, actual times, import and mocked routing. Run node tablet.cjs for phone, split-window and tablet regression checks. Set SHOTS to a directory to save screenshots. Tests simulate native callbacks. Verify real network lookups and Android keyboard behavior separately.
+
+## Hands-free review build
+
+The version is intentionally unchanged while the owner reviews [open CLI decisions](docs/CLI-decisions.md) and [five experience proposals](docs/UX-review.md). No proposed feature is enabled. Use a parked vehicle and test data. This is an independent local calculator.
+
+Double tap the bottom logo to start listening. In Settings → Hands-free mode, edit command phrases, choose automatic startup, set the silence interval and prompt volume, or disable foreground requests on navigation. These examples assume the default phrases.
+
+| Say | Effect |
+| --- | --- |
+| Bottomline add dash data thirty minutes twelve dollars | Prepare both fields in the new row |
+| Bottomline add dash details MPG 30 next miles driven 15 next gas price 4 end | Stage a two dollar fuel estimate |
+| Bottomline add dash bonus two dollars enter | Apply an extra two dollars to this draft |
+| Bottomline enter | Save the prepared offer and hear the rate |
+| Bottomline navigate to settings | Open settings and request the foreground if enabled |
+| Bottomline settings read menu all | Hear the settings list, then try read sub menu success limits |
+| Bottomline help CLI | Browse the voice command manual |
+| Bottomline help explain gas cost quick | Hear a short description of gas cost |
+| Bottomline end | End the current conversation and await another command |
+| Stop listening | Stop the microphone service |
+
+Keep the app loaded during background entry. Android controls recognition availability and activity launches. The listening notification opens the prepared page if the OS blocks a foreground request. Public Android speech providers may use network services and can split or miss utterances.
+
+### Source map for the next contributor
+
+- Voice.java, VoiceService.java and Main.java bridge Android recognition, playback, native deadlines and app visibility. The recognizer supplies English text. Command parsing requires no remote language model.
+- listening.js joins short recognition results and owns one deadline at a time. It begins interactive reply windows after playback. command.js classifies triggers, scopes early stop words and validates arguments before UI mutation.
+- actions.js applies validated changes through the ordinary form and resolves pending data or bonuses. bonus.js keeps the additional increase separate from already-included peak pay. Saved gross cents include the extra once.
+- voice-settings.js manages trigger assignments. navigation.js maps safe screen destinations and reads current settings. voice.js retains deliberate legacy recording and reusable numeric transcription helpers.
+- help-tree.js builds the index, spoken interactions and ranked search. Each book file adds headings, comma-separated aliases, a summary and an explanation. More leading hash marks mean a deeper topic. Include each new book in index.html. Keep topic aliases unambiguous. The visual manual also includes the original guided chapters.
+
+Run the following checks with Node and Playwright available. The first two need only Node. Set CHROME to your Chromium path if needed.
+
+```sh
+node command-test.cjs
+node book-test.cjs
+node voice-test.cjs
+node test.cjs
+node delivery-test.cjs
+node tablet.cjs
+```
+
+The automated tests drive the app UI with simulated bridge callbacks. They do not establish microphone accuracy, Android background behavior or physical-device compatibility. See the device checklist in the CLI decisions document.
