@@ -86,13 +86,13 @@ public class Main extends Activity {
         @JavascriptInterface public void say(String text,float volume) {
             runOnUiThread(()->VoiceService.speak(Main.this,text,volume));
         }
-        @JavascriptInterface public void bars(String color,boolean light) {
+        @JavascriptInterface public void bars(String status, boolean lightStatus, String navigation, boolean lightNavigation) {
             runOnUiThread(()->{
-                int rgb=Color.parseColor(color);
-                getWindow().setStatusBarColor(rgb);
-                getWindow().setNavigationBarColor(rgb);
-                getWindow().getDecorView().setSystemUiVisibility(light?
-                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0);
+                getWindow().setStatusBarColor(Color.parseColor(status));
+                getWindow().setNavigationBarColor(Color.parseColor(navigation));
+                getWindow().getDecorView().setSystemUiVisibility(
+                    (lightStatus ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0) |
+                    (lightNavigation ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0));
             });
         }
         @JavascriptInterface public void email(String address,String code) {

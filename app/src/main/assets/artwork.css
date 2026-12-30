@@ -1,0 +1,75 @@
+/* Artwork stays inside the voice button, including in a split window. */
+#logo .waves{position:absolute;bottom:0;left:0;width:100%;height:min(18.6vh,26cqh);stroke:none;fill:var(--mark);pointer-events:none}
+#logo.compact .waves{display:none}
+[data-skin=day]{
+ --bar:linear-gradient(176deg,#e00600,#d60601 80%,#ec0c00);
+ --mark:#df0a03;--end:#e40900;--rim:#00000008;
+ --panel:linear-gradient(125deg,#f0efee,#f6f5f4 58%,#efeeee);
+ background:linear-gradient(#fff 50%,#f7f4f3 86%,#ffeae5)
+}
+:is([data-skin=night],[data-skin=racing]){
+ --bar:linear-gradient(170deg,#8c0301,#b10604 62%,#820202);--quote:#ff5144;
+ --panel:linear-gradient(113deg,#070708,#171415 60%,#0a090a);--rim:#f19d9117;
+ background:linear-gradient(145deg,#260f0e,#101010 35%,#0a090a 90%,#320300);
+}
+:is([data-skin=night],[data-skin=racing]) #new{background:#100e0f}
+:is([data-skin=night],[data-skin=racing]) #new .entry input{background:#292726}
+[data-skin=night] #logo .waves{height:min(14vh,21cqh);filter:drop-shadow(0 -15px 18px #e000005c)}
+[data-skin=night] .tagline{background:white}
+[data-skin=racing] header{background:linear-gradient(130deg,transparent 5%,#eb1404 5% 9%,#7d0302 9% 11%,transparent 11%),var(--bar)}
+[data-skin=racing] #logo .waves,[data-skin=racing] #logo .dial,[data-skin=racing] #logo .tagline,[data-skin=racing] #logo .full::after{display:none}
+[data-skin=racing] #logo:not(.compact)::before{
+ content:"";position:absolute;inset:auto 0 0;height:min(24vh,43cqh);
+ background:linear-gradient(150deg,#100b0a 34%,transparent 90%),repeating-linear-gradient(132deg,#f10a00 0 3.5%,#230606 3.6% 5.3%);
+ clip-path:polygon(0 80%,50% 80%,100% 0,100% 100%,0 100%)
+}
+:is([data-skin=racing],[data-skin=paper]) #logo .full{bottom:47%;transform:translate(-50%,50%);aspect-ratio:5;width:min(85vw,240cqh,510px)}
+:is([data-skin=racing],[data-skin=paper]) #logo .letters{inset:0}
+[data-skin=racing] #logo .letters{left:24%}
+[data-skin=racing] #logo .full::before{content:"";position:absolute;inset:23% 79% 23% 4%;background:repeating-linear-gradient(90deg,#f10d00 0 17%,transparent 17% 26%);transform:skew(-30deg)}
+[data-skin=paper]{
+ --bar:linear-gradient(#fff,#f1f1f1);--bar-text:#111;--mark:#111;--end:#111;
+ --panel:linear-gradient(125deg,#e5e5e5,#f5f5f5,#e6e6e6);
+ background:linear-gradient(#fcfcfc 50%,#d9d9da)
+}
+[data-skin=paper] .brand{font-style:italic}
+[data-skin=paper] .brand i,[data-skin=paper] #logo .dial,[data-skin=paper] #logo .tagline{display:none}
+[data-skin=paper] #logo .full::after{bottom:-12%;height:10%;left:8%;right:8%;background:#111;clip-path:polygon(0 50%,100% 0,99% 100%)}
+[data-skin=paper] #logo .waves{fill:white;opacity:.63}
+[data-skin=arcade]{
+ --scene:url(arcade.png);--mark:#00eefa;--quote:var(--mark);--bar-text:var(--mark);
+ --bar:linear-gradient(#00111a,#003341);--panel:linear-gradient(110deg,#01090e,#001115);
+ --rim:#00edff20;--light:#00eaff
+}
+[data-skin=pass]{
+ --scene:url(pass.png);--mark:#82d5ff;--end:white;--light:#1e75ff;
+ --bar:linear-gradient(#020d27,#002c80);--panel:linear-gradient(110deg,#010919,#021433);
+ --rim:#218eff38
+}
+[data-skin=shore]{
+ --scene:url(shore.png);--mark:#d00647;--quote:#c90037;--end:var(--mark);--light:#ff4a91;
+ --bar:linear-gradient(115deg,#ac146f,#cf217c,#a60e7b);--panel:linear-gradient(115deg,#ffe1de,#ffccdb);
+ --rim:#b21d451a;background:linear-gradient(#ffe1ec,#fff5f3 45%,#ffd3c7 95%)
+}
+[data-skin=velvet]{
+ --scene:url(velvet.png);--mark:#ff8eff;--end:#ffaaff;--light:#e80aff;
+ --bar:linear-gradient(#240032,#710094);--panel:linear-gradient(110deg,#100018,#200325);
+ --rim:#ed4bfa38
+}
+body.scenic header{border-bottom:1px solid var(--light);box-shadow:0 2px 9px color-mix(in srgb,var(--light) 35%,transparent)}
+body.scenic .brand{font-style:italic;filter:drop-shadow(0 0 6px var(--light))}
+body.scenic .brand i{width:2.1em;-webkit-mask-image:url(speed.svg);mask-image:url(speed.svg)}
+body.scenic #logo .waves,body.scenic #logo .full i,body.scenic #logo .full::after{display:none}
+body.scenic #logo .full{
+  width:min(100vw,146cqh,650px);aspect-ratio:238/162;bottom:0;
+  background:var(--scene) center bottom/100% 100% no-repeat;
+  -webkit-mask-image:linear-gradient(transparent,#000 11%);
+  mask-image:linear-gradient(transparent,#000 11%)}
+body.scenic #logo .wordmark{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--light) 58%,transparent))}
+@container (aspect-ratio > 1.46) or (width > 650px){
+ body.scenic #logo .full{
+  -webkit-mask-image:linear-gradient(transparent,black 11%),linear-gradient(90deg,transparent,black 9% 91%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect
+ }
+}

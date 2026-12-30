@@ -55,7 +55,7 @@ function colorFor(c,m,kind='dash'){
  return c*60>=Math.round(stylePrefs[kind] *100 || 0)*m?stylePrefs.good:stylePrefs.bad
 }
 function refreshStyle(){
- document.body.classList.toggle('custom-results',!!stylePrefs.resultColors||stylePrefs.good!=='#32f58b'||stylePrefs.bad!=='#ff4055')
+ document.body.classList.toggle('custom-results',!!stylePrefs.resultColors||Number(stylePrefs.dash)!==20||stylePrefs.good!=='#32f58b'||stylePrefs.bad!=='#ff4055')
  for(const k of ['family','size','weight'])document.body.style.setProperty('--'+k,stylePrefs[k]+(k==='size'?'px':''))
 }
 function settings(){

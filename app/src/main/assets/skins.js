@@ -25,8 +25,12 @@ function applyTheme(name){
  const body=document.body
  ;['bg','ink','surface','accent','key','muted'].forEach((k,i)=>body.style.setProperty('--'+k,palette[i]))
  body.dataset.skin=palette[6]||'classic'
+ body.classList.toggle('scenic',['arcade','pass','shore','velvet'].includes(body.dataset.skin))
  body.style.colorScheme=['light','Sunday Paper','Peach Skies','Golden Hour','Cherry Soda'].includes(name)?'light':'dark'
- window.Device?.bars(palette[0],body.style.colorScheme==='light')
+ const status={day:'#a60904',night:'#130707',racing:'#800700',paper:'#eeeeee',arcade:'#00111a',
+  pass:'#020d27',shore:'#b02380',velvet:'#240032'}
+ const light=body.style.colorScheme==='light'
+ window.Device?.bars(status[body.dataset.skin]||palette[0],body.dataset.skin==='paper'||(body.dataset.skin==='classic'&&light),palette[0],light)
 }
 function themeOption(name,short=false){
  const [bg,,,accent,,,skin]=themes[name]

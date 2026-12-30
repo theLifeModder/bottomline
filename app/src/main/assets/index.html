@@ -47,6 +47,7 @@ output{display:block;color:var(--green);font-size:27px;font-weight:bold;margin-t
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="calculator.css">
+<link rel="stylesheet" href="artwork.css">
 <header>
 <button aria-label="Settings" onclick="settings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.7 2.7 2 .9 2.6-1.1 2 3.5-2 2v4l2 2-2 3.5-2.6-1.1-2 .9L14 22h-4l-.7-2.7-2-.9-2.6 1.1-2-3.5 2-2v-4l-2-2 2-3.5 2.6 1.1 2-.9Z"/></svg></button>
 <div class="brand"><i aria-hidden="true"></i>BottomLine</div>
@@ -64,6 +65,12 @@ output{display:block;color:var(--green);font-size:27px;font-weight:bold;margin-t
 <div hidden id="toast" role="status">Dash deleted <button>Undo</button></div>
 <footer>
  <button id="logo" aria-label="Double tap for hands-free mode">
+  <svg class="waves" aria-hidden="true" viewBox="0 0 450 150" preserveAspectRatio="none">
+   <path opacity=".24" d="M0 65Q140 125 192 105C255 84 333 24 450 37V150H0Z"/>
+   <path opacity=".38" d="M0 104Q146 148 287 141L450 112V150H0Z"/>
+   <path opacity=".36" d="M160 150C265 128 311 49 450 0V150Z"/>
+   <path opacity=".62" d="M277 150C354 123 399 77 450 53V150Z"/>
+  </svg>
   <span class="full" aria-hidden="true"><i class="dial"></i><i class="letters"></i><i class="tagline"></i></span>
   <span class="wordmark" aria-hidden="true"><i></i></span>
  </button>
