@@ -4,6 +4,7 @@ function hear(raw){
  const intent=Spoken.identify(raw,triggers())
  const words=Spoken.normalize(raw)
  if(intent?.command==='end'||interaction&&words==='end'){
+  if(mode==='record')return setMode('wake')
   resetListening()
   return
  }
@@ -20,10 +21,10 @@ function hear(raw){
   return args?legacyHear(args):speak('Ready. Say record.')
  }
  if(command==='enter')return args?speak(Spoken.usage.enter):enterWaiting()
- if(command==='add')return applySpoken(Spoken.parseAdd(args))
- if(command==='navigate'&&typeof navigateVoice==='function')return navigateVoice(args.replace(/^to /,''))
- if(command==='settings'&&typeof readSettings==='function')return readSettings(args)
- if(command==='help'&&typeof helpVoice==='function')return helpVoice(args)
+ if(command==='add')return applySpoken(Spoken.parseAdd(args,intent.original))
+ if(command==='navigate')return navigateVoice(args.replace(/^to /,''))
+ if(command==='settings')return readSettings(args)
+ if(command==='help')return helpVoice(args)
  speak('The '+command+' command has no defined actions yet.')
 }
 function applySpoken(parsed){

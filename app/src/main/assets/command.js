@@ -6,15 +6,21 @@ const Spoken=(()=>{
   ['bottom line use','use'],['bottomline select','select'],
   ['bottomline settings','settings'],['bottomline help','help']
  ]
- const normalize=text=>text.trim().toLowerCase().replace(/\bbottom[\s-]+line\b/g,'bottomline')
+ const clean=text=>text.trim().replace(/\bbottom[\s-]+line\b/gi,'bottomline')
   .replace(/[?!,;]+/g,' ').replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim()
+ const normalize=text=>clean(text).toLowerCase()
  const matches=(s,key)=>s===key||s.startsWith(key+' ')
  function identify(raw,triggers=defaults){
   const s=normalize(raw)
   if(/(?:^| )bottomline end(?: |$)/.test(s))return {command:'end',args:''}
   const keys=triggers.map(([k,c])=>[normalize(k),c]).sort((a,b)=>b[0].length-a[0].length)
   for(const [prefix,command] of keys){
-   if(matches(s,prefix))return {command,args:s.slice(prefix.length).trim()}
+   if(matches(s,prefix)){
+    const args=s.slice(prefix.length).trim()
+    // Preserve dictated case in names, notes and delivery identifiers.
+    const original=command==='add'&&args.startsWith('dash details ')?clean(raw).slice(prefix.length).trim():undefined
+    return {command,args,original}
+   }
   }
   return null
  }
@@ -27,7 +33,7 @@ const Spoken=(()=>{
   return Object.entries(stops).some(([prefix,ends])=>matches(path,prefix)&&ends.includes(path.split(' ').at(-1)))
  }
  const names={
-  dashName:'dash name|name',customer:'customer name|customer|recipient',address:'delivery address|delivery location|drop off address|dropoff address|address',
+  time:'expected time|duration',pay:'expected pay|total pay',dashName:'dash name|name',customer:'customer name|customer|recipient',address:'customer address|delivery address|delivery location|drop off address|dropoff address|address',
   merchant:'restaurant or store|restaurant|merchant|store',pickupAddress:'pick up location|pickup location|pickup address|pick up address',
   accepted:'acceptance time|accepted at|accepted',picked:'pickup time|pick up time|picked up',delivered:'delivery time|delivered at|delivered',
   orderId:'order id|order number',deliveryId:'external delivery id|delivery id',status:'delivery status|status',
@@ -100,15 +106,25 @@ const Spoken=(()=>{
  }
  function details(raw){
   const values={}
-  for(const part of raw.split(/\bnext\b/).map(s=>s.trim())){
-   const field=fields.find(([name])=>matches(part,name))
+  for(const part of raw.split(/\bnext\b/i).map(s=>s.trim())){
+   const field=fields.find(([name])=>matches(part.toLowerCase(),name))
    if(!field)return {error:'I need a field name'+(part?' near “'+part.split(' ')[0]+'”':' after next')+'. '+usage.details}
    const [name,k]=field
-   let value=part.slice(name.length).trim()
+   let value=part.slice(name.length).trim().replace(/^:\s*/,'')
    if(!value)return {error:'Give a value for '+name+' before next, end or enter.'}
    if(k in values)return {error:'Give '+name+' just once per command.'}
    const kind=deliveryFields[k]?.[1]
-   if(kind==='decimal'){
+   if((kind&&kind!=='textarea')||k==='vehicleId')value=value.toLowerCase()
+   if(k==='pay'||k==='time'){
+    const parsed=quantities(k,value)
+    if(parsed.error)return parsed
+    value=parsed.values[k]
+   }else if(kind==='decimal'){
+    if(k==='gallonPrice'&&/dollars?|cents?/.test(value)){
+     const price=quantities('pay',value)
+     if(price.error)return {error:'For gas price say the price per gallon, such as three point five zero.'}
+     value=price.values.pay
+    }
     value=numberText(value).replace(/^\$/,'').replace(/ (miles?|dollars?|mpg)$/,'')
     if(!decimalOK(k,value))return {error:'Check '+name+'. Say a number such as '+(k==='mpg'?'34 point 2.':'5 point 5.')}
    }else if(kind==='money'||kind==='signed'){
@@ -129,14 +145,19 @@ const Spoken=(()=>{
   }
   return {values}
  }
- function parseAdd(args){
+ function parseAdd(args,original){
   const m=args.match(/^dash (pay|time|data|details|bonus)(?: (.*))?$/)
-  if(!m)return {error:usage.add}
+  if(!m){
+   const intended=args.match(/\b(pay|time|data|details|bonus)\b/)
+   if(intended)return {error:'Say dash immediately after add. '+usage[intended[1]]}
+   return {error:usage.add}
+  }
   const type=m[1],tail=m[2]||''
   const submit=/(^| )enter$/.test(tail)
   if(type==='details'&&!submit&&!/(^| )end$/.test(tail))return {error:'Finish the details with end to keep a draft or enter to save it. '+usage.details}
   const argument=tail.replace(type==='bonus'||type==='details'?/(^| )(end|enter)$/:/(^| )enter$/,'').trim()
-  return {submit,type,...(type==='details'?details(argument):quantities(type,argument))}
+  const text=original?original.replace(/^dash details /i,'').replace(/(?:^| )(end|enter)$/i,'').trim():argument
+  return {submit,type,...(type==='details'?details(text):quantities(type,argument))}
  }
  return {defaults,normalize,identify,terminal,parseAdd,usage,names}
 })()
