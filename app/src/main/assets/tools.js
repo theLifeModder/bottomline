@@ -1,36 +1,5 @@
-const themes={
- dark:['#111114','#ffffff','#232329','#ff3008','#fff','#b7b7c1'],
- light:['#fffaf8','#231914','#fff0eb','#df2705','#fff','#72574c'],
- 'Midnight Run':['#071629','#ecf6ff','#132c49','#6ed5ff','#062235','#acc8e4'],
- 'Plum Rush':['#21132e','#fff5ff','#39214b','#ee93fa','#321539','#ddbcdf'],
- 'Evergreen':['#061e1c','#edfff9','#133933','#47ebbd','#082721','#acd5c7'],
- 'Golden Hour':['#fff7df','#39240b','#ffe9b9','#ffb429','#352107','#79532b'],
- 'Cherry Soda':['#fff6fa','#41112b','#ffdeed','#b90955','#fff','#78405b']
-}
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const title=(row,i)=>row.name||nameFor(i)
-function applyTheme(name){
- const palette=themes[name]||themes.dark
- localStorage.theme=name
- ;['bg','ink','surface','accent','key','muted'].forEach((k,i)=>document.body.style.setProperty('--'+k,palette[i]))
- document.body.style.colorScheme=['light','Golden Hour','Cherry Soda'].includes(name)?'light':'dark'
- window.Device?.bars(palette[0],document.body.style.colorScheme==='light')
-}
-function themeButtons(open){
- const current=localStorage.theme
- const button=(name,i)=>{
-  const [bg,,,accent]=themes[name]
-  return `<button data-palette="${name}" aria-pressed="${name===current}" class="${name===current?'chosen':''}"><span class="swatch" style="background:linear-gradient(115deg,${bg} 50%,${accent} 50%)"></span>${i<2?name[0].toUpperCase()+name.slice(1):name} ${current===name?'✓':''}</button>`
- }
- const names=Object.keys(themes)
- $('palette').innerHTML=`<div class="modes ${names.indexOf(current)>1?'dim':''}">${names.slice(0,2).map(button).join('')}</div>
- <button aria-expanded="${open}" onclick="themeButtons(${!open})">Set custom theme ▾</button>
- <div id="themes" ${open?'':'hidden'}>${names.map(button).slice(2).join('')}</div>`
- $('palette').querySelectorAll('[data-palette]').forEach(b=>b.onclick=()=>{
-  applyTheme(b.dataset.palette)
-  themeButtons(open)
- })
-}
 function tools(){
  $('extras').innerHTML=`<section id="palette"></section>
  <button onclick="longTotals()">Long-running totals</button>
@@ -45,7 +14,7 @@ function boot(){
  const resize=()=>$('logo').classList.toggle('compact',($('list').offsetHeight+$('new').offsetHeight)>=innerHeight*2/3)
  new ResizeObserver(resize).observe(document.querySelector('main'))
  window.addEventListener('resize',resize)
- applyTheme(localStorage.theme||'dark')
+ applyTheme(localStorage.theme||'light')
  refreshStyle()
  render()
  welcome()
@@ -97,6 +66,7 @@ function settings(){
  <button onclick="limits()">Success limits</button>
  <button onclick="appearance()">Result display</button>
  <button onclick="voiceOptions()">Hands-free mode</button>
+ <button onclick="changeTheme()">Change theme</button>
  <label>Hold to drag<select id="hold">
  <option value="500">0.5 sec</option><option value="750">0.75 sec</option>
  <option value="1500">1.5 sec</option><option value="75000">75 sec</option></select></label>`)

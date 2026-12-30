@@ -47,7 +47,7 @@ function field(key,label,type='text',value='',extra=''){
  return `<label for="f-${key}">${label}</label><input id="f-${key}" name="${key}" type="${type}" value="${esc(value)}" maxlength="150" required ${extra}>`
 }
 function preference(value){
- return '<label>Theme preference<select name="preference">'+Object.keys(themes).map(k=>`<option ${value===k?'selected':''}>${k}</option>`).join('')+'</select></label>'
+ return '<label>Theme preference<select name="preference">'+Object.keys(themes).map(k=>`<option ${value===k?'selected':''}>${themeLabel(k)}</option>`).join('')+'</select></label>'
 }
 function workflow(title,fields,action,run){
  show(`<h2>${title}</h2><form id="workflow">${fields}<p role="alert"></p><button class="primary">${action}</button></form>`)

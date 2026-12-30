@@ -6,7 +6,8 @@ const settingsMenu=[
  ['Result display',()=> 'Successful color '+stylePrefs.good+'. Below target color '+stylePrefs.bad+'. Font '+stylePrefs.family+'. Weight '+stylePrefs.weight+'. Text size '+stylePrefs.size+' pixels.',appearance],
  ['Hands-free mode',()=> 'Listen on opening, '+(stylePrefs.automatic??!!stylePrefs.keyword?'on':'off')+
   '. Bring forward on navigate, '+(stylePrefs.foreground===false?'off':'on')+'. Silence '+silenceMs()/1000+
-  ' seconds. Prompt volume '+stylePrefs.volume+' percent. Command phrases. '+triggers().map(([k,v])=>k+' for '+v).join('. ')+'.',voiceOptions]
+  ' seconds. Prompt volume '+stylePrefs.volume+' percent. Command phrases. '+triggers().map(([k,v])=>k+' for '+v).join('. ')+'.',voiceOptions],
+ ['Change theme',()=> 'Current theme, '+themeLabel(localStorage.theme)+'. Available themes. '+Object.keys(themes).map(themeLabel).join('. ')+'.',changeTheme]
 ]
 const spokenLabel=s=>Spoken.normalize(s).replace(/-/g,' ').replace(/\bhandsfree\b/,'hands free').replace(/\bsub menu\b/,'submenu')
 function readSettings(query){
@@ -17,10 +18,10 @@ function readSettings(query){
  const sub=s.match(/^read submenu (.+)$/)
  if(sub){
   const name=sub[1].replace(/^hands free$/,'hands free mode')
-  const index=['one','two','three','four'].indexOf(name)
+  const index=['one','two','three','four','five'].indexOf(name)
   const entry=settingsMenu.find(([title],i)=>spokenLabel(title)===name||i===index||String(i+1)===name)
   if(entry)return again(entry[0]+'. '+entry[1]())
-  return again('Choose account preferences, success limits, result display or hands free mode. Say read sub menu and its name.')
+  return again('Choose account preferences, success limits, result display, hands free mode or change theme. Say read sub menu and its name.')
  }
  again('To hear settings, say read menu all. For a section, say read sub menu success limits.')
 }
