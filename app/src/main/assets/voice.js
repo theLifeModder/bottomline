@@ -89,7 +89,8 @@ function hear(raw){
   setMode('ready')
   if(!words.trim())return speak('Ready. Say record.')
  }
- const [time,pay]=$('new').querySelectorAll('input')
+ const entry=$('new').querySelector('form')
+ const {time,pay}=entry.elements
  if(/\brepeat\b/.test(words))return speak(lastSpoken||'Say record to begin.')
  if(/\bcancel\b/.test(words)){
   time.value=pay.value=''
@@ -111,7 +112,7 @@ function hear(raw){
   if(!Number.isFinite(cents(pay.value)))return speak('I cannot calculate a result. No compensation was entered.')
   time.setCustomValidity('')
   pay.setCustomValidity('')
-  $('new').querySelector('form').requestSubmit()
+  entry.requestSubmit()
   const r=rows[rows.length-1]
   setMode('ready')
   return speak(rate(r.c,r.m).replace('/hr',' per hour')+(r.c*60>=stylePrefs.dash*100*r.m?'. Target met.':'. Below target.'))

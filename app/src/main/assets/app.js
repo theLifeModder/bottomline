@@ -26,16 +26,46 @@ function valid(input,ok,message){
  input.oninput=()=>input.setCustomValidity('')
  return input.reportValidity()
 }
-function form(i,row){
+function form(i,row,draft){
  const f=document.createElement('form')
- f.className='entry'+(row?' edit':'')
- f.innerHTML=(row?'<button type="button">Delete</button>':nameFor(i)+':')+
- '<input aria-label="Expected time" placeholder="HH:MM" inputmode="numeric" maxlength="8" required><input aria-label="Expected pay" placeholder="$0.00" inputmode="decimal" required><button class="primary">'+(row?'Save':'Enter')+'</button>'
- const [time,pay]=f.querySelectorAll('input')
+ const defaultName=nameFor(i)
+ const action=row?'<button type="button">Delete</button>':
+  `<button type="button" class="name-toggle" aria-label="Edit name for ${defaultName}">
+    ${defaultName}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>
+   </button>`
+ f.innerHTML=`<label class="name-field">Dash name
+   <input class="rename" name="dashName" maxlength="48" placeholder="${defaultName}" enterkeyhint="next" autocomplete="off">
+  </label>
+  <div class="entry${row?' edit':''}">${action}
+   <input name="time" aria-label="Expected time" placeholder="HH:MM" inputmode="numeric" maxlength="8" required>
+   <input name="pay" aria-label="Expected pay" placeholder="$0.00" inputmode="decimal" required>
+   <button class="primary" type="submit">${row?'Save':'Enter'}</button>
+  </div>`
+ const {dashName,time,pay}=f.elements
+ const first=f.querySelector('button')
  if(row){
+  dashName.value=row.name
   time.value=duration(row.m)
   pay.value=(row.c/100).toFixed(2)
-  f.firstChild.onclick=()=>removeRow(i)
+  first.onclick=()=>removeRow(i)
+ }else{
+  const field=f.querySelector('.name-field')
+  field.hidden=true
+  function expandName(value){
+   field.hidden=false
+   first.hidden=true
+   dashName.value=value
+  }
+  first.onclick=()=>{
+   expandName(defaultName)
+   dashName.focus()
+   dashName.select()
+  }
+  if(draft){
+   time.value=draft.elements.time.value
+   pay.value=draft.elements.pay.value
+   if(!draft.querySelector('.name-field').hidden)expandName(draft.elements.dashName.value)
+  }
  }
  time.onblur=()=>{if(minutes(time.value))time.value=duration(minutes(time.value))}
  f.onsubmit=e=>{
@@ -43,9 +73,8 @@ function form(i,row){
   const m=minutes(time.value),c=cents(pay.value)
   if(!valid(time,m>0,'Enter minutes or HH:MM, greater than zero.')||
      !valid(pay,Number.isFinite(c),'Use dollars and up to two cents digits.'))return
-  const name=row?f.parentElement.querySelector('.rename').value.trim():nameFor(i)
-  rows[i]={m,c,name:name||nameFor(i),when:row?.when||Date.now()}
-  if(!row)f.reset()
+  rows[i]={m,c,name:dashName.value.trim()||defaultName,when:row?.when||Date.now()}
+  if(!row)f.remove()
   render()
   if(!row)$('new').scrollIntoView({block:'nearest'})
  }
@@ -68,25 +97,16 @@ function render(){
   b.style.color=colorFor(row.c,row.m)
   b.onclick=()=>{
    const open=a.children.length===1
-   if(open){
-    const name=document.createElement('input')
-    name.className='rename'
-    name.setAttribute('aria-label','Dash name')
-    name.value=row.name
-    name.maxLength=48
-    a.append(name,form(i,row))
-   }else while(a.children.length>1)a.lastChild.remove()
+   if(open)a.append(form(i,row))
+   else a.lastChild.remove()
    b.setAttribute('aria-expanded',open)
    b.lastChild.style.transform=open?'rotate(180deg)':''
   }
   draggableRow(b,i)
   list.append(a)
  })
- const draft=Array.from($('new').querySelectorAll('input'),x=>x.value)
- $('new').innerHTML=''
- const next=form(rows.length)
- $('new').append(next)
- draft.forEach((v,i)=>next.elements[i].value=v)
+ const entry=$('new')
+ entry.replaceChildren(form(rows.length,null,entry.querySelector('form')))
 }
 function removeRow(i){
  const [item]=rows.splice(i,1)

@@ -31,7 +31,12 @@ footer{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,var(
 .rate,output{font-family:var(--family,sans-serif);font-weight:var(--weight,700);font-size:var(--size,21px);overflow-wrap:anywhere}
 .rate{height:auto;min-height:68px;padding:13px 0}
 .rate svg{flex-shrink:0}
-#rename,.rename{margin:0 0 10px}
+.name-field{font-weight:600;font-size:14px;white-space:nowrap;margin:0 0 10px}
+.name-field[hidden]{display:none}
+#new .name-field{margin:17px 0 0}
+.name-field:not([hidden])+.entry{padding-top:10px}
+.entry .name-toggle{padding:0 2px}
+.name-toggle svg{width:14px;height:14px;vertical-align:-2px;margin-left:2px;color:var(--muted)}
 details{border-bottom:1px solid var(--line);padding:13px 0}
 summary{cursor:pointer;font-weight:bold}
 #guide p{white-space:pre-line}
