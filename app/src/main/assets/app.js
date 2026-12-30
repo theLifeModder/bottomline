@@ -181,7 +181,7 @@ function dismiss(){
 function show(html){
  panel.scrollTop=0
  panel.innerHTML=html+'<button onclick="dismiss()">Close</button>'
- if(!panel.open){window.Device?.listen(false);panel.showModal()}
+ if(!panel.open)panel.showModal()
 }
 panel.onclick=e=>{if(e.target===panel)dismiss()}
 function menu(){

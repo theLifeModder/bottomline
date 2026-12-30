@@ -32,7 +32,6 @@ function closeFuel(){
 }
 fuelPanel.oncancel=e=>{e.preventDefault();closeFuel()}
 function openFuel(content){
- window.Device?.listen(false)
  fuelPanel.innerHTML=content
  if(!fuelPanel.open)fuelPanel.showModal()
  fuelPanel.scrollTop=0

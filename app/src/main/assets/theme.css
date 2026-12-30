@@ -155,3 +155,10 @@ article>form{grid-column:1/-1}
  .name-toggle svg{display:none}
  #new .entry .primary{padding-inline:6px}
 }
+#speechForm label{white-space:normal}
+#speechForm [type=checkbox]{width:22px}
+#speechForm [type=number]{text-align:left;padding-inline:12px}
+.phrase{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,28%) 36px;gap:4px;margin:8px 0}
+.phrase select,.phrase input,.phrase button{width:100%;padding:0 4px;font-size:14px}
+.phrase button{text-align:center;font-size:22px}
+#notice{max-height:34vh;overflow:hidden;font-size:clamp(17px,4vw,23px)}

@@ -18,15 +18,6 @@ function notify(message){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>box.hidden=true,5000)
 }
-function voiceOptions(){
- workflow('Hands-free mode',`<p>Double tap the bottom logo to listen. Listening continues when you switch apps. Stop from the notification or say “stop listening”. Your Android speech provider may send audio online. Leave blank to disable wake listening.</p>
- <label>Wake keyword<input name="keyword" maxlength="40" value="${esc(stylePrefs.keyword)}"></label>
- ${field('volume','Prompt volume (0–100%)','number',stylePrefs.volume,'min="0" max="100"')}`,'Save',d=>{
-  d.keyword=(d.keyword||'').trim().toLowerCase()
-  saveStyle(d)
-  setMode(d.keyword?'wake':'off')
- })
-}
 function initVoice(){
  $('logo').onclick=()=>{
   const now=Date.now()
@@ -36,22 +27,19 @@ function initVoice(){
   }else lastTap=now
  }
  $('mic').onclick=()=>setMode('off')
- if(stylePrefs.keyword)setMode('wake')
+ if(stylePrefs.automatic??!!stylePrefs.keyword)setMode('wake')
 }
 function setMode(next){
+ resetListening()
  mode=next
+ window.Device?.silenceMs?.(silenceMs())
  $('mic').hidden=next==='off'
- $('mic').textContent=({wake:'Listening for “'+stylePrefs.keyword+'”',ready:'Say “record”',record:'Listening for time, pay or “enter”'})[next]+' · Background mic on · Tap to stop'
- window.Device?.listen(next!=='off'&&!panel.open)
+ $('mic').textContent=({wake:'Listening for commands',ready:'Say a command or “record”',record:'Listening for time, pay or “enter”'})[next]+' · Background mic on · Tap to stop'
+ window.Device?.listen(next!=='off')
 }
 function speechFailure(reason){
  setMode('off')
  notify(reason)
-}
-function speak(text){
- lastSpoken=text
- notify(text)
- window.Device?.say(text,Number(stylePrefs.volume)/100)
 }
 function numericWords(s){
  const words='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ')
@@ -79,7 +67,7 @@ function parseSpeech(text){
  }
  return {pay,seconds:seconds<360000?Math.round(seconds):0}
 }
-function hear(raw){
+function legacyHear(raw){
  if(mode==='off'||panel.open||$('fuelDialog').open)return
  let words=raw.toLowerCase().trim()
  if(/\bstop listening\b/.test(words))return setMode("off")
