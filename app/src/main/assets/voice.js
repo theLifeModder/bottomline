@@ -69,43 +69,37 @@ function parseSpeech(text){
 }
 function legacyHear(raw){
  if(mode==='off'||panel.open||$('fuelDialog').open)return
- let words=raw.toLowerCase().trim()
- if(/\bstop listening\b/.test(words))return setMode("off")
- if(mode==='wake'){
-  if(!stylePrefs.keyword||!words.includes(stylePrefs.keyword))return
-  words=words.slice(words.indexOf(stylePrefs.keyword)+stylePrefs.keyword.length)
-  setMode('ready')
-  if(!words.trim())return speak('Ready. Say record.')
- }
+ const words=Spoken.normalize(raw)
+ // The old conversation is opt-in. Hearing "record" mid-sentence must
+ // never erase a draft or create a conversational reply.
+ const recording=words==='record'||/^record (?:\$|\d)/.test(numericWords(words))
+ if(!recording&&mode!=='record'&&words!=='repeat')return
  const entry=$('new').querySelector('form')
  const {time,pay}=entry.elements
- if(/\brepeat\b/.test(words))return speak(lastSpoken||'Say record to begin.')
- if(/\bcancel\b/.test(words)){
-  time.value=pay.value=''
+ if(words==='repeat')return speak(lastSpoken||'Say record to begin.')
+ if(words==='cancel'){
+  changeField(time,'');changeField(pay,'')
   setMode('ready')
   return speak('Cancelled.')
  }
- if(/\brecord\b/.test(words)){
-  time.value=pay.value=''
+ if(recording){
+  changeField(time,'');changeField(pay,'')
   setMode('record')
  }
  if(mode!=='record')return
- if(/\bclear time\b/.test(words)){time.value='';return speak('Time cleared.')}
- if(/\bclear pay\b/.test(words)){pay.value='';return speak('Pay cleared.')}
+ if(words==='clear time'){changeField(time,'');return speak('Time cleared.')}
+ if(words==='clear pay'){changeField(pay,'');return speak('Pay cleared.')}
  const data=parseSpeech(words)
- if(data.seconds)time.value=duration(data.seconds/60)
- if(Number.isFinite(data.pay))pay.value=(data.pay/100).toFixed(2)
- if(/\benter\b/.test(words)){
-  if(!minutes(time.value)&&!(tripMinutes({accepted:entry.elements.accepted.value,delivered:entry.elements.delivered.value})>0))return speak('I cannot display a result. No dash-time was entered.')
-  if(!Number.isFinite(cents(pay.value)))return speak('I cannot calculate a result. No compensation was entered.')
-  time.setCustomValidity('')
-  pay.setCustomValidity('')
+ if(data.seconds)changeField(time,duration(data.seconds/60))
+ if(Number.isFinite(data.pay))changeField(pay,(data.pay/100).toFixed(2))
+ if(/(?:^| )enter$/.test(words)){
   const before=rows.length
-  entry.requestSubmit()
-  if(rows.length===before)return speak('Check the optional dash details before saving.')
-  const r=rows[rows.length-1]
-  setMode('ready')
-  return speak(dashRate(r).replace('/hr',' per hour')+(netPay(r)*60>=Math.round(stylePrefs.dash*100)*elapsed(r)?'. Target met.':'. Below target.'))
+  enterData()
+  if(rows.length>before){
+   mode='ready'
+   $('mic').textContent='Say a command or “record” · Background mic on · Tap to stop'
+  }
+  return
  }
  const captured=[data.seconds?duration(data.seconds/60):'',Number.isFinite(data.pay)?money(data.pay):''].filter(Boolean)
  speak(captured.join(', ')||(/\brecord\b/.test(words)?'Recording.':'Say a duration or dollar amount.'))
