@@ -162,3 +162,5 @@ article>form{grid-column:1/-1}
 .phrase select,.phrase input,.phrase button{width:100%;padding:0 4px;font-size:14px}
 .phrase button{text-align:center;font-size:22px}
 #notice{max-height:34vh;overflow:hidden;font-size:clamp(17px,4vw,23px)}
+#topics details details{padding-left:12px;border-left:2px solid var(--line);border-bottom:0}
+#topics summary{line-height:1.4}

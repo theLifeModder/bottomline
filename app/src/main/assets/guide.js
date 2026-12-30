@@ -30,9 +30,9 @@ Enter the combined gas cost for the chosen period. Leave it blank for saved char
 The current palette persists when you reopen the app. Logging in applies your account preference. Changing the menu palette does not rewrite that preference. The bottom logo shrinks when the entry list fills two thirds of the window, including in split screen. Both sizes support voice activation.`],
 ['Success limits and result display',`Open Settings with the gear. Success limits has three hourly thresholds. Successful dash limit applies to each offer. Daily success limit applies to the full list and subsets after gas. Weekly success limit applies to This week. Each starts at $20/hr. Equality counts as success. All time has no target.
 Result display changes success and below-target colors, typeface, weight and size. Inspect the preview, then Save. Select high contrast colors for your preferred theme. Available font weights depend on your Android fonts. Large sizes or long names may wrap. These settings are shared on this device.`],
-['Activate hands-free mode and wake keyword',`Double tap the logo at the bottom center within about half a second. Allow microphone access when Android asks. Wait for the listening banner. Say “record” and wait for the spoken response. Speak after each prompt finishes. Start listening with Bottomline visible and close any menus. Once listening, switch to DoorDash. Say “record”, your time and pay, then “enter”. Bottomline saves and reads the result without coming to the front. Return to see your new rows. Stop from the notification, tap the listening banner or say “stop listening”. Closing Bottomline ends listening.
-For automatic activation, open Settings → Hands-free mode, enter a distinctive English keyword, and save. When the listening banner shows your keyword, say it, wait for “Ready,” then say “record.” Leave the keyword blank and save to disable this feature. Tap the banner to stop listening now. Allow notifications to see the Stop control outside Bottomline.
-Wake listening uses repeated Android speech sessions even when another app is in front. There can be gaps. It consumes battery and may use data. The device speech provider can process audio online. Avoid enabling it around private conversations. Disable it before handing your device to someone else.`],
+['Hands-free mode and command keywords',`Double tap the logo while parked and allow microphone access. In Settings → Hands-free mode, choose whether to listen on opening. Edit a phrase and its action, remove it with × or add another. Save to apply your choices. Choose phrases you would never use casually. The default pause is 1.5 seconds.
+Try “Bottomline add dash data twelve dollars thirty minutes enter”. Omit enter to prepare a draft. Say “Bottomline enter” later. For all commands say “Bottomline help CLI” or browse CLI below. Say “Bottomline end” to finish a command. Stop the microphone with the banner or notification.
+Android speech recognition can use the network and has gaps between sessions. While enabled, the microphone works across apps. Navigation may require tapping the notification. Check sensitive information before speaking or saving it.`],
 ['Record, enter and spoken errors',`Say “record” to clear the input boxes and start a new voice entry. Say “twenty-six dollars and seventy-five cents” and “thirty-five minutes and three seconds” in either order. You can also say both in a single phrase. Use units so the app knows where to put each value.
 Say “enter” when the values are correct. A saved row appears and the rate and target status are read aloud. Say “record” to begin another. If the app reports missing time or compensation, supply just the missing value, then say “enter” again.
 If the wrong number was recognized, speak the correct amount with its unit before saying “enter.” Giving the same type of value again replaces it. Verify results before relying on them.`],
@@ -40,7 +40,7 @@ If the wrong number was recognized, speak the correct amount with its unit befor
 “Cancel” clears both draft fields and returns to waiting for “record.” It never removes a saved dash.
 “Clear time” removes just the duration during recording.
 “Clear pay” removes just the compensation during recording.
-“Stop listening” switches the microphone off for this session. Double tap the logo to start again. Remove the saved keyword in settings to prevent automatic listening on the next launch.`],
+“Stop listening” switches the microphone off for this session. Double tap the logo to start again. Turn off Listen when Bottomline opens to prevent automatic listening at launch.`],
 ['Volume and microphone troubleshooting',`Settings → Hands-free mode → Prompt volume adjusts speech from 0 to 100 percent of device media volume. Zero silences prompts. A muted device stays muted. Check Bluetooth routing if you cannot hear a response.
 If the microphone stops, park first. Check Android app permissions, your speech recognition provider, US English voice data, media volume and network. Enable a text-to-speech engine. Try double tapping again. Speech requires a compatible Android recognizer and can fail on some devices.`],
 ['Sign up, login and account preferences',`No login is needed for ordinary calculations. Choose Sign up in the three-dot menu. Use a unique 3–32 character username with letters, digits, dots or underscores. Enter at least eight password characters, an email, first and last names, address and preferred theme. Save to sign in.
@@ -58,11 +58,25 @@ Authorized businesses can use DoorDash Drive with the external ID of a delivery 
 ]
 function help(quick=false){
  show(`<h2>Instructions</h2><input id="guideSearch" aria-label="Search instructions" placeholder="Search tools or commands"><button id="expand">Read all</button><div id="guide"></div><p>Bottomline · v-0.2.3-devonly<br>Independent calculator. Unaffiliated with DoorDash.</p>`)
+ const tree=document.createElement('section')
+ tree.id='topics'
+ $('guide').after(tree)
  let all=false
+ function topic(item){
+  const body=esc(item.short+' '+item.body)
+  return '<details '+(all?'open':'')+'><summary>'+esc(item.title)+'</summary><p>'+body+'</p>'+item.children.map(topic).join('')+'</details>'
+ }
  function filter(){
   const words=$('guideSearch').value.toLowerCase().trim().split(/\s+/)
   $('guide').innerHTML=chapters.filter(c=>words.every(w=>c.join(' ').toLowerCase().includes(w))).map(([name,text])=>
-   `<details ${all||words[0]?'open':''}><summary>${esc(name)}</summary><p>${esc(text)}</p></details>`).join('')||'<p>No match. Try “gas” or “voice”.</p>'
+   `<details ${all||words[0]?'open':''}><summary>${esc(name)}</summary><p>${esc(text)}</p></details>`).join('')
+  if(!words[0])tree.innerHTML=HelpBook.root.children.map(topic).join('')
+  else{
+   const query=words.join(' '),exact=HelpBook.lookup(query)
+   const matches=exact?[exact]:HelpBook.search(query)
+   tree.innerHTML=matches.map(t=>'<details open><summary>'+esc(t.title)+'</summary><p>'+esc(HelpBook.explain(t))+'</p>'+t.children.map(topic).join('')+'</details>').join('')
+   if(!tree.innerHTML&&!$('guide').innerHTML)tree.innerHTML='<p>Try a shorter phrase such as gas or voice.</p>'
+  }
  }
  $('guideSearch').oninput=filter
  $('expand').onclick=()=>{all=!all;$('expand').textContent=all?'Collapse all':'Read all';filter()}
