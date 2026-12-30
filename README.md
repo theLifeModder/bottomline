@@ -1,8 +1,14 @@
-# Bottomline v-0.3.0.0-voice-update
+# Bottomline v-0.3.1.0-theme-update
 
-An Android 8+ calculator for comparing delivery offers. Use a current Android System WebView. Tap the numbered dash name to customize it, or leave the default. Enter 30 for half an hour or 0130 for 90 minutes, then enter pay in dollars. Tap a result to edit the name, time or pay. Open **⋮ → Instructions** to search the guide.
+An Android 8+ calculator for comparing delivery offers. Use a current Android System WebView. Tap the numbered dash name to customize it, or leave the default. Type pay in dollars and time in minutes, then tap **Enter Data**. Use 30 for half an hour or 0130 for 90 minutes. Tap a result to edit the name, time or pay. Open **⋮ → Instructions** to search the guide.
 
 Test speech while parked. Device recognition may fail, produce incorrect values or use a network service. Never rely on speech as a guarantee of safe use while driving.
+
+## Theme update
+
+Choose **Settings → Change theme** for Sunday Drive (Light), Midnight Diner (Dark), Victory Lap, Sunday Paper, Arcade Nights, Moonlit Pass, Peach Skies or Velvet Crown. The five classic palettes remain available. Existing choices and profile preferences use their saved keys.
+
+The illustrated logo changes to a short wordmark once saved dashes and the entry occupy two thirds of the current app window. Double tap either logo for hands-free mode. On a long list only the saved rows scroll. Saving returns to the newest result above the entry. The colored arrow shows the success status. Saving result colors or a success limit also applies those colors to the amount.
 
 ## Build with Gradle
 
@@ -25,7 +31,7 @@ Upstream Linux SDK binaries may be x86-only. Termux builds require compatible ho
 
 ```sh
 bash build.sh
-# app/build/outputs/apk/shell/Bottomline-v-0.3.0.0-voice-update.apk
+# app/build/outputs/apk/shell/Bottomline-v-0.3.1.0-theme-update.apk
 ```
 
 Requires Bash, JDK 17, sed, zip, aapt, d8, zipalign and apksigner. ANDROID_HOME supplies the defaults. To override paths set TOOLS to the directory containing native Build Tools and PLATFORM to the android.jar file. The shell script packages the current Java and web assets directly. Use Gradle for future Kotlin sources or external dependencies.
@@ -36,10 +42,11 @@ The shell build creates .signing/dev.jks when absent. If present, Gradle debug b
 
 - settings.gradle.kts declares repositories and the app module. build.gradle.kts pins plugins.
 - gradlew, gradlew.bat and gradle/wrapper bootstrap a checksum-pinned Gradle distribution.
-- version.properties is the shared version source. app/build.gradle.kts sets SDK levels, the application ID and signing.
+- Keep version.properties and the source manifest in sync when releasing. The shell build checks they match. app/build.gradle.kts sets SDK levels, the application ID and signing.
 - app/src/main/AndroidManifest.xml declares the launcher, microphone and optional accessibility reader.
 - app/src/main/java/com/androidbutbetter/bottomline contains the WebView host, speech lifecycle and one-shot offer reader. Kotlin is enabled for this module. New Kotlin classes can go in app/src/main/kotlin under the same package.
 - app/src/main/assets contains the calculator, tools, speech parser, profiles, guide and styles. res contains the icon, strings and service configuration.
+- artwork holds the logo masks. If the masks change, run `node artwork/masks.cjs` and commit the regenerated masks.css. Both build paths use that file offline.
 - Gradle creates app/build/generated, intermediates, outputs and temporary files when tasks require them. These and the local caches are intentionally untracked. Regenerate with ./gradlew clean :app:assembleDebug.
 
 ## Test and integration boundaries
@@ -59,7 +66,7 @@ To switch distance providers, implement MapsGateway.RouteProvider and choose it 
 
 The business lookup uses [DoorDash Drive Get Delivery](https://developer.doordash.com/en-US/api/drive/) with the external delivery ID and a temporary JWT entered in a native dialog. No account-wide driver feed is connected. The lookup does not store tokens or derive driver compensation from order totals. Pasted [Argyle gig data](https://docs.argyle.com/api-reference/gigs) requires a supported source and authorized export. No Argyle account connection is bundled. Use test data only. All stored dash details are visible to anyone with access to Bottomline on this device.
 
-Run node delivery-test.cjs for pricing, actual times, import and mocked routing. Run node tablet.cjs for phone, split-window and tablet regression checks. Set SHOTS to a directory to save screenshots. Tests simulate native callbacks. Verify real network lookups and Android keyboard behavior separately.
+Run node delivery-test.cjs for pricing, actual times, import and mocked routing. Run `node tablet.cjs` and `node theme-test.cjs` for theme, phone, split-window and tablet regression checks. Set SHOTS to a directory to save screenshots. Tests simulate native callbacks. Verify real network lookups and Android keyboard behavior separately.
 
 ## Voice update
 
@@ -99,6 +106,7 @@ node voice-test.cjs
 node test.cjs
 node delivery-test.cjs
 node tablet.cjs
+node theme-test.cjs
 ```
 
 The automated tests drive the app UI with simulated bridge callbacks. They do not establish microphone accuracy, Android background behavior or physical-device compatibility. See the device checklist in the CLI decisions document.
