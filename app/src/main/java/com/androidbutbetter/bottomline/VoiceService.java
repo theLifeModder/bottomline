@@ -9,7 +9,7 @@ import java.lang.ref.WeakReference;
 public final class VoiceService extends Service {
     private static final String CHANNEL="hands_free";
     private static final String STOP="stop";
-    // Main-thread only. Never retain a closed calculator or launch UI from speech.
+    // Main-thread only. Only a loaded calculator receives transcripts.
     private static WeakReference<Main> client=new WeakReference<>(null);
     private static VoiceService active;
     private Voice voice;
@@ -31,6 +31,13 @@ public final class VoiceService extends Service {
     }
     static void speak(Main main,String text,float volume){
         if(client.get()==main&&active!=null&&active.voice!=null)active.voice.say(text,volume);
+    }
+    long silence(){
+        Main main=client.get();
+        return main==null?1500:main.silence;
+    }
+    static void finishInput(Main main){
+        if(client.get()==main&&active!=null&&active.voice!=null)active.voice.finishInput();
     }
     void emit(String fn,String text){
         Main main=client.get();

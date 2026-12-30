@@ -41,12 +41,12 @@ final class Voice implements RecognitionListener {
         if(!id.equals(String.valueOf(utterance)))return;
         talking=false;
         if(error)fail("Speech playback failed. Check Android text-to-speech settings.");
-        else schedule(350);
+        else {host.emit("voiceFinished","");schedule(180);}
     }
     void say(String text,float volume){
         if(!enabled)return;
         stopInput();
-        if(volume<=0){schedule(300);return;}
+        if(volume<=0){host.emit("voiceFinished","");schedule(180);return;}
         if(!ready){
             queued=text;
             queuedVolume=volume;
@@ -91,6 +91,12 @@ final class Voice implements RecognitionListener {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,"en-US");
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true);
+        // These extras are hints. Some providers return short final segments.
+        // The command layer also joins segments with a native silence timer.
+        long silence=host.silence();
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,silence);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS,silence);
         busy=true;
         recognizer.startListening(intent);
     }
@@ -119,12 +125,14 @@ final class Voice implements RecognitionListener {
         busy=false;
         errors=0;
         ArrayList<String> results=data.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-        if(enabled&&results!=null&&!results.isEmpty())host.emit("hear",results.get(0));
-        schedule(650);
+        if(enabled&&results!=null&&!results.isEmpty())host.emit("voiceFinal",results.get(0));
+        else host.emit("voiceIdle","");
+        schedule(140);
     }
     @Override public void onError(int code){
         if(!busy)return;
         busy=false;
+        host.emit("voiceIdle","");
         if(code==SpeechRecognizer.ERROR_NO_MATCH||code==SpeechRecognizer.ERROR_SPEECH_TIMEOUT){
             errors=0;
             schedule(500);
@@ -132,10 +140,17 @@ final class Voice implements RecognitionListener {
         else{errors=0;fail("Speech service stopped ("+code+"). Check your connection and microphone.");}
     }
     @Override public void onReadyForSpeech(Bundle params){}
-    @Override public void onBeginningOfSpeech(){}
+    @Override public void onBeginningOfSpeech(){if(busy)host.emit("voiceBegan","");}
     @Override public void onRmsChanged(float level){}
     @Override public void onBufferReceived(byte[] data){}
-    @Override public void onEndOfSpeech(){}
-    @Override public void onPartialResults(Bundle results){}
+    @Override public void onEndOfSpeech(){if(busy)host.emit("voiceEnded","");}
+    @Override public void onPartialResults(Bundle results){
+        if(!busy||!enabled||results==null)return;
+        ArrayList<String> parts=results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        if(parts!=null&&!parts.isEmpty())host.emit("voicePartial",parts.get(0));
+    }
+    void finishInput(){
+        if(busy&&recognizer!=null)recognizer.stopListening();
+    }
     @Override public void onEvent(int event,Bundle params){}
 }

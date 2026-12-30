@@ -16,6 +16,10 @@ public class Main extends Activity {
     private final Connections connections=new Connections(this);
     private boolean listening, requesting, visible;
 
+    long silence=1500;
+    private final Handler voiceClock=new Handler(Looper.getMainLooper());
+    private Runnable deadline;
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         app = new WebView(this);
@@ -47,6 +51,36 @@ public class Main extends Activity {
                 listening=enabled;
                 if(enabled)startMic();
                 else VoiceService.end(Main.this);
+            });
+        }
+        @JavascriptInterface public void silenceMs(int ms){
+            runOnUiThread(()->silence=Math.max(100,Math.min(60000,ms)));
+        }
+        // Android background WebView timers can be throttled. Only one deadline
+        // is active at a time and the page ignores obsolete delivery tokens.
+        @JavascriptInterface public void voiceTimer(int token,int ms){
+            runOnUiThread(()->{
+                if(deadline!=null)voiceClock.removeCallbacks(deadline);
+                if(ms<0||isDestroyed())return;
+                deadline=()->emit("voiceTimeout",Integer.toString(token));
+                voiceClock.postDelayed(deadline,Math.min(65000,ms));
+            });
+        }
+        @JavascriptInterface public void finishInput(){
+            runOnUiThread(()->VoiceService.finishInput(Main.this));
+        }
+        @JavascriptInterface public void foreground(){
+            runOnUiThread(()->{
+                if(visible||isDestroyed())return;
+                // Android can decline this request. The existing foreground
+                // notification opens the same task at the requested destination.
+                try {
+                    startActivity(new Intent(Main.this,Main.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                }catch(ActivityNotFoundException|SecurityException ignored){}
+                voiceClock.postDelayed(()->{
+                    if(!visible&&listening)emit("foregroundBlocked","");
+                },1000);
             });
         }
         @JavascriptInterface public void say(String text,float volume) {
@@ -119,6 +153,7 @@ public class Main extends Activity {
     @Override protected void onResume(){super.onResume();visible=true;startMic();}
     @Override protected void onPause(){visible=false;super.onPause();}
     @Override protected void onDestroy(){
+        voiceClock.removeCallbacksAndMessages(null);
         VoiceService.end(this);
         if(OfferReader.instance!=null)OfferReader.instance.cancel();
         maps.close();
